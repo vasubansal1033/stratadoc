@@ -125,18 +125,56 @@ stratadoc surface tests/fixtures/repo/internal/auth
 stratadoc surface tests/fixtures/repo/py/billing --format json
 ```
 
+## Add it to your repository
+
+Run `init` at the repository root. It writes `stratadoc.toml` and a stub `AGENTS.md` in every directory listed in `layers.require` (by default it proposes directories such as `internal/*` and `src/*`). An existing `AGENTS.md` keeps its text under a "Notes" heading.
+
+```sh
+stratadoc init
+```
+
+Fill in the stubs, then record the first locks and generate the outputs:
+
+```sh
+stratadoc lock --all
+stratadoc sync
+stratadoc check
+```
+
+`init` writes `enforce = []`, so every finding starts as a warning. Once a layer's description is in good shape, add its path to `layers.enforce` in `stratadoc.toml` and its findings start failing the check. This lets a large repository adopt stratadoc one package at a time.
+
+Then wire the check into the places where changes happen:
+
+```sh
+stratadoc hook install            # git pre-commit hook: runs check --staged
+stratadoc hook install --claude   # Claude Code Stop hook: the agent fixes findings before it finishes
+```
+
+```yaml
+# .github/workflows/stratadoc.yml
+on: pull_request
+jobs:
+  stratadoc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vasubansal1033/stratadoc@main   # annotates findings on the pull request
+```
+
+For the pre-commit framework, use the `stratadoc` hook from this repository's `.pre-commit-hooks.yaml`; a lefthook snippet is in `docs/integrations/lefthook.yml`.
+
 ## Commands
 
-| Command | What it does | Status |
-|---|---|---|
-| `stratadoc check` | Runs every rule. `--staged` for pre-commit, `--base origin/main` for CI, `--format text\|json\|github\|agent` | available |
-| `stratadoc lock <layer>` | Records a layer's API and description; `--ack "reason"` accepts an additive change | available |
-| `stratadoc sync` | Rewrites generated blocks, the index, `CLAUDE.md` adapters and skills | available |
-| `stratadoc explain <layer>` | Shows what changed since the lock and what to do next | available |
-| `stratadoc surface <dir>` | Prints a layer's API as text or JSON | available |
-| `stratadoc layers` | Lists every layer | available |
-| `stratadoc init` | Adds stratadoc to an existing repository, keeping existing `AGENTS.md` text | in progress |
-| `stratadoc hook install` | Installs the git pre-commit hook, or a Claude Code `Stop` hook with `--claude` | in progress |
+| Command | What it does |
+|---|---|
+| `stratadoc check` | Runs every rule. `--staged` for pre-commit, `--base origin/main` for CI, `--format text\|json\|github\|agent` |
+| `stratadoc lock <layer>` | Records a layer's API and description; `--ack "reason"` accepts an additive change |
+| `stratadoc sync` | Rewrites generated blocks, the index, `CLAUDE.md` adapters and skills |
+| `stratadoc explain <layer>` | Shows what changed since the lock and what to do next |
+| `stratadoc surface <dir>` | Prints a layer's API as text or JSON |
+| `stratadoc layers` | Lists every layer |
+| `stratadoc init` | Adds stratadoc to an existing repository, keeping existing `AGENTS.md` text |
+| `stratadoc hook install` | Installs the git pre-commit hook, or a Claude Code `Stop` hook with `--claude` |
 
 The file format, every rule and the reasoning behind them are in [docs/design.md](docs/design.md).
 
