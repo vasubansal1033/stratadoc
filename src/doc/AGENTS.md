@@ -31,8 +31,56 @@ Reads a context file into its frontmatter, level-2 sections, list items, referen
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
-
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `const GENERATED_END: &str`
+- `const GENERATED_START: &str`
+- `const STUB_MARKER: &str`
+- `enum Level`
+- `enum RefKind`
+- `field ContextFile.frontmatter: Option<Frontmatter>`
+- `field ContextFile.frontmatter_error: Option<String>`
+- `field ContextFile.generated: Option<std::ops::Range<usize>>`
+- `field ContextFile.sections: Vec<Section>`
+- `field ContextFile.text: String`
+- `field Frontmatter.depends_on: Vec<String>`
+- `field Frontmatter.description: String`
+- `field Frontmatter.level: Level`
+- `field Frontmatter.name: String`
+- `field Frontmatter.owners: Vec<String>`
+- `field Item.line: usize`
+- `field Item.references: Vec<Reference>`
+- `field Item.text: String`
+- `field Reference.kind: RefKind`
+- `field Reference.line: usize`
+- `field Reference.target: String`
+- `field Section.body: String`
+- `field Section.heading: String`
+- `field Section.items: Vec<Item>`
+- `field Section.line: usize`
+- `fn ContextFile.doc_hash(&self) -> String`
+- `fn ContextFile.generated_body(&self) -> Option<&str>`
+- `fn ContextFile.references(&self) -> Vec<&Reference>`
+- `fn ContextFile.section(&self, heading: &str) -> Option<&Section>`
+- `fn ContextFile.with_generated(&self, body: &str) -> String`
+- `fn check(layer: &str, file: &str, doc: &ContextFile, cfg: &Config) -> Vec<Finding>`
+- `fn duplicate_paragraphs(docs: &[(String, String, &ContextFile)], cfg: &Config) -> Vec<Finding>`
+- `fn load(path: &Path) -> Result<ContextFile>`
+- `fn parse(text: &str) -> ContextFile`
+- `struct ContextFile`
+- `struct Frontmatter`
+- `struct Item`
+- `struct Reference`
+- `struct Section`
+- `variant Level.Module`
+- … and 4 more; see `.stratadoc.lock`
+
+### Dependencies
+
+- `.`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

@@ -42,10 +42,43 @@ lives in the gate.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
 - `render` is hand-written rather than `toml::to_string` so key order and array layout stay stable for lock diffs.
 - Empty `invariant_tests` and absent `ack` are omitted from the rendered file; parse still fills the defaults.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `const INITIAL_VERSION: &str`
+- `const LOCK_FILE: &str`
+- `const SCHEMA: u32`
+- `field Ack.reason: String`
+- `field Ack.surface_hash: String`
+- `field Lock.ack: Option<Ack>`
+- `field Lock.doc_hash: String`
+- `field Lock.extractors: Vec<String>`
+- `field Lock.invariant_tests: BTreeMap<String, String>`
+- `field Lock.schema: u32`
+- `field Lock.surface: Vec<String>`
+- `field Lock.surface_hash: String`
+- `field Lock.version: String`
+- `field SurfaceDiff.added: Vec<String>`
+- `field SurfaceDiff.removed: Vec<String>`
+- `fn bump(version: &str, class: ChangeClass) -> Result<String>`
+- `fn classify(old: &[String], new: &[String], doc_changed: bool) -> Option<ChangeClass>`
+- `fn diff(old: &[String], new: &[String]) -> SurfaceDiff`
+- `fn parse(text: &str) -> Result<Lock>`
+- `fn read(layer_dir: &Path) -> Result<Option<Lock>>`
+- `fn render(lock: &Lock) -> String`
+- `fn write(layer_dir: &Path, lock: &Lock) -> Result<()>`
+- `struct Ack`
+- `struct Lock`
+- `struct SurfaceDiff`
+
+### Dependencies
+
+- `.`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

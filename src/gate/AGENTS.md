@@ -43,9 +43,42 @@ differs and what to do next.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
 - An extractor upgrade cannot tell a real surface change from an output change of the new extractor, so it only checks the context file and invariant tests, and G004 is skipped when the extractors differ between base and head.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `field LockOptions.ack: Option<String>`
+- `field LockOptions.all: bool`
+- `field LockOptions.extractor_upgrade: bool`
+- `field LockOptions.layers: Vec<PathBuf>`
+- `fn explain(root: &Path, cfg: &Config, layer: &Path) -> Result<ExitCode>`
+- `fn lock(root: &Path, cfg: &Config, opts: &LockOptions) -> Result<ExitCode>`
+- `fn transition_check(root: &Path, cfg: &Config, base: &str, layers: &[String]) -> Result<Vec<Finding>>`
+- `fn tree_check(root: &Path, cfg: &Config, layer: &str, doc: &ContextFile, surface: &Surface) -> Result<Vec<Finding>>`
+- `struct LockOptions`
+- `testutil: const PURPOSE: &str`
+- `testutil: const SRC: &str`
+- `testutil: const TEST_SRC: &str`
+- `testutil: field Repo.cfg: Config`
+- `testutil: field Repo.dir: TempDir`
+- `testutil: fn Repo.load(&self) -> (ContextFile, Surface)`
+- `testutil: fn Repo.new() -> Repo`
+- `testutil: fn Repo.root(&self) -> &Path`
+- `testutil: fn Repo.write(&self, name: &str, text: &str)`
+- `testutil: fn doc_text(extra_invariant: &str) -> String`
+- `testutil: struct Repo`
+
+### Dependencies
+
+- `.`
+- `src/doc`
+- `src/layer`
+- `src/lock`
+- `src/resolve`
+- `src/surface`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

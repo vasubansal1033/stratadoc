@@ -3,7 +3,7 @@ name: deps
 description: Resolves each layer's imports to other layers and enforces the declared dependencies.
 level: module
 owners: [vasubansal1033]
-depends_on: [., src/doc, src/layer, src/surface]
+depends_on: [., src/doc, src/layer]
 ---
 
 ## Purpose
@@ -35,12 +35,23 @@ imported, a warning) and D003 (cycle, skipped when allow_cycles is set).
 
 - [symbol: resolve_layer] returns the layers one layer imports.
 - [symbol: check] applies the dependency rules.
-- [file: src/deps/go.rs] Go resolver; python.rs and rust.rs sit beside it.
+- [file: go.rs] Go resolver; python.rs and rust.rs sit beside it.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
-
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `fn check(root: &Path, cfg: &Config, layers: &[String], docs: &BTreeMap<String, ContextFile>) -> Result<Vec<Finding>>`
+- `fn resolve_layer(root: &Path, cfg: &Config, layers: &[String], layer: &str) -> Result<BTreeSet<String>>`
+
+### Dependencies
+
+- `.`
+- `src/doc`
+- `src/layer`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

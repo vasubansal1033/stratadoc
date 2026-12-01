@@ -39,9 +39,56 @@ but only findings for selected layers are reported.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
 - `--staged` runs the transition check against `HEAD`; `--base` overrides it. Untracked files count as changed for `--changed`.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `enum Format`
+- `field CheckOptions.base: Option<String>`
+- `field CheckOptions.changed: bool`
+- `field CheckOptions.format: Format`
+- `field CheckOptions.layers: Vec<PathBuf>`
+- `field CheckOptions.staged: bool`
+- `field External.sync_check: fn(&Path, &Config) -> Result<Vec<Finding>>`
+- `field External.transition_check: TransitionFn`
+- `field External.tree_check: fn(&Path, &Config, &str, &ContextFile, &Surface) -> Result<Vec<Finding>>`
+- `fn collect(root: &Path, cfg: &Config, opts: &CheckOptions) -> Result<Vec<Finding>>`
+- `fn collect_with(root: &Path, cfg: &Config, opts: &CheckOptions, ext: &External) -> Result<Vec<Finding>>`
+- `fn run(root: &Path, cfg: &Config, opts: &CheckOptions) -> Result<ExitCode>`
+- `render: fn agent(cfg: &Config, findings: &[Finding]) -> String`
+- `render: fn counts(findings: &[Finding]) -> (usize, usize)`
+- `render: fn github(cfg: &Config, findings: &[Finding]) -> String`
+- `render: fn json(findings: &[Finding]) -> Result<String>`
+- `render: fn render(format: Format, cfg: &Config, findings: &[Finding]) -> Result<String>`
+- `render: fn text(findings: &[Finding]) -> String`
+- `rules: fn apply_enforce(cfg: &Config, findings: &mut [Finding])`
+- `rules: fn config_findings(cfg: &Config) -> Vec<Finding>`
+- `rules: fn missing_layers(root: &Path, cfg: &Config, layers: &[String]) -> Result<Vec<Finding>>`
+- `select: fn changed_files(root: &Path) -> Result<Vec<String>>`
+- `select: fn layers_of(layers: &[String], files: &[String]) -> BTreeSet<String>`
+- `select: fn name_of(root: &Path, given: &Path) -> Result<String>`
+- `select: fn owner<'a>(layers: &'a [String], file: &str) -> Option<&'a String>`
+- `select: fn staged_files(root: &Path) -> Result<Vec<String>>`
+- `struct CheckOptions`
+- `struct External`
+- `variant Format.Agent`
+- `variant Format.Github`
+- `variant Format.Json`
+- `variant Format.Text`
+
+### Dependencies
+
+- `.`
+- `src/deps`
+- `src/doc`
+- `src/gate`
+- `src/layer`
+- `src/resolve`
+- `src/surface`
+- `src/sync`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

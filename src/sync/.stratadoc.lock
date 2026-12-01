@@ -1,0 +1,29 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:ae769ad33e1c38d897c5b02a24564dabaa2da0b8726fe05c5ac32432820c570a"
+doc_hash = "sha256:ac263ae7125d91484030cc40f8a7a8dcb2a27ff53cb91b8ba8dc0e2803f1f40f"
+surface = [
+  "enum Output",
+  "fn check(root: &Path, cfg: &Config) -> Result<Vec<Finding>>",
+  "fn expected(root: &Path, cfg: &Config) -> Result<Vec<Output>>",
+  "fn generated_block(root: &Path, cfg: &Config, layers: &[String], layer: &str) -> Result<String>",
+  "fn run(root: &Path, cfg: &Config) -> Result<ExitCode>",
+  "variant Output.File { path: String, contents: String }",
+  "variant Output.Symlink { path: String, target: String }",
+]
+
+[invariant_tests]
+"/tests/sync.rs::sync_is_idempotent" = "sha256:c466a8253d41ff21a893eff8a34cb52afa2dc658c438d9da2358b72f084e2817"
+"/tests/sync.rs::sync_rewrites_generated_block_index_adapters_and_skills" = "sha256:ee5e16ecdfbe1741f79e224a425c4de82f1d22f977e55c268803db92004e962a"
+check_reports_f005_and_o001 = "sha256:12b205bc0e307269a09a1761b4d82fada6eac7d050c4144c81a17e5383007eb0"
+expected_is_sorted_and_repeatable = "sha256:45eaabdc6d6aa29371758ca8707d77a0d8f2468f783ed0e372dff488f5ae5eb6"
+generated_block_caps_exports_at_40 = "sha256:b3c094222ea6b055fc14a8a43cf4918d9927b40ffdb07eef67097f8296739062"
+generated_block_lists_exports_deps_and_children = "sha256:31e309215e25fd0c196a3a22a95dcfc46177c229579c2a83f6e4ec6889caa6e6"
+mirror_symlinks_point_at_context_files = "sha256:66fa1903d54939d99934e19f67837668dd60f46304475e9cb926615a5607f777"
+run_writes_outputs_and_check_is_clean = "sha256:73f7c79264c1c2594645dc89e8c288c691b005593bd69f043ac1a8afdf08fa73"
+skills_only_for_package_level = "sha256:35653f57554a98cab0a677e79f40e3718e25cf1b3f862ac4e4c07ece2c491fcd"

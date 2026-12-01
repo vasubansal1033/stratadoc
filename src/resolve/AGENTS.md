@@ -34,11 +34,41 @@ a behaviour change when the lock later compares hashes.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
 - Rust `#[test]` attributes are siblings of the `fn`, not children; discovery walks preceding `attribute_item` nodes.
 - Symbol resolution does not wait on stream R: Rust definitions are parsed with `tree-sitter-rust` here.
 - References are walked from `ContextFile` sections directly so this module does not call `doc::references`, which stream A still owns.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `field TestFn.body_hash: String`
+- `field TestFn.file: String`
+- `field TestFn.name: String`
+- `files: enum SourceLang`
+- `files: fn is_test_file(path: &Path) -> bool`
+- `files: fn lang_of(path: &Path) -> Option<SourceLang>`
+- `files: variant SourceLang.Go`
+- `files: variant SourceLang.Python`
+- `files: variant SourceLang.Rust`
+- `fn check_references(root: &Path, layer_dir: &Path, cfg: &Config, doc: &ContextFile, surface: &Surface) -> Result<Vec<Finding>>`
+- `fn find_test(root: &Path, layer_dir: &Path, cfg: &Config, target: &str) -> Result<Option<TestFn>>`
+- `fn invariant_test_hashes(root: &Path, layer_dir: &Path, cfg: &Config, doc: &ContextFile) -> Result<BTreeMap<String, String>>`
+- `go: fn find_tests(src: &[u8], file: &str) -> Result<Vec<TestFn>>`
+- `hash: fn body_hash(body: Node<'_>, src: &[u8]) -> String`
+- `python: fn find_tests(src: &[u8], file: &str) -> Result<Vec<TestFn>>`
+- `rust: fn find_tests(src: &[u8], file: &str) -> Result<Vec<TestFn>>`
+- `struct TestFn`
+- `symbol: fn resolves(root: &Path, layer_dir: &Path, cfg: &Config, surface: &Surface, target: &str) -> Result<bool>`
+- `symbol: fn surface_defines(entries: &[String], target: &str) -> bool`
+
+### Dependencies
+
+- `.`
+- `src/doc`
+- `src/layer`
+- `src/surface`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

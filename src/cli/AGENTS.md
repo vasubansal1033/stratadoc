@@ -15,8 +15,7 @@ the exit codes and output shapes are tested here.
 
 ## Invariants
 
-- Exit codes are 0 for success, 1 for violations, 2 for usage or configuration errors (including planned commands), and 3 for internal errors.
-  [test: /tests/cli.rs::planned_init_exits_with_code_2]
+- Exit codes are 0 for success, 1 for violations, 2 for usage or configuration errors, and 3 for internal errors.
   [test: /tests/cli.rs::errors_exit_with_code_2]
 - The JSON output of `surface` keeps the same set of fields.
   [test: /tests/cli.rs::surface_json_has_stable_fields]
@@ -30,5 +29,22 @@ the exit codes and output shapes are tested here.
 - Root discovery starts from the path given to the command, not the current directory, so `stratadoc surface some/dir` works from anywhere. `--root` overrides it.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `fn run() -> ExitCode`
+
+### Dependencies
+
+- `.`
+- `src/check`
+- `src/gate`
+- `src/hook`
+- `src/init`
+- `src/layer`
+- `src/surface`
+- `src/sync`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

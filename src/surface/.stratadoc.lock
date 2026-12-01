@@ -1,0 +1,50 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:83c04534f595242acd546c4d1e5efec5521c90a6d1d83a7e40945cd9d1438bf5"
+doc_hash = "sha256:5b3eb2b336b32370977cbe352f3872697dd8eb8c00d32761b11ae0804e997023"
+surface = [
+  "enum Lang",
+  "field FileSurface.entries: BTreeSet<String>",
+  "field FileSurface.imports: BTreeSet<String>",
+  "field Surface.entries: Vec<String>",
+  "field Surface.extractors: Vec<String>",
+  "field Surface.files: Vec<String>",
+  "field Surface.hash: String",
+  "field Surface.imports: Vec<String>",
+  "field Surface.layer: String",
+  "fn Lang.extractor_version(self) -> &'static str",
+  "fn Lang.from_path(path: &Path) -> Option<Lang>",
+  "fn Lang.is_test_file(self, path: &Path) -> bool",
+  "fn extract_layer(root: &Path, layer_dir: &Path, cfg: &Config) -> Result<Surface>",
+  "fn hash_entries(entries: &[String]) -> String",
+  "go: const EXTRACTOR_VERSION: &str",
+  "go: fn extract(src: &[u8], package: &str) -> Result<FileSurface>",
+  "go: fn language() -> Language",
+  "normalize: fn keep_all(_: Node, _: Option<&str>) -> bool",
+  "normalize: fn render(node: Node, src: &[u8], skip: &SkipFn) -> String",
+  "normalize: type SkipFn<'a> = dyn Fn(Node, Option<&str>) -> bool + 'a",
+  "python: const EXTRACTOR_VERSION: &str",
+  "python: fn extract(src: &[u8], module: &str) -> Result<FileSurface>",
+  "python: fn language() -> Language",
+  "rust: const EXTRACTOR_VERSION: &str",
+  "rust: fn extract(src: &[u8], module: &str) -> Result<FileSurface>",
+  "rust: fn language() -> Language",
+  "struct FileSurface",
+  "struct Surface",
+  "variant Lang.Go",
+  "variant Lang.Python",
+  "variant Lang.Rust",
+]
+
+[invariant_tests]
+"/tests/surface.rs::extraction_is_repeatable" = "sha256:fec1c4d72e001d786c306620e3487986169bc124d3ab5c0c7492cff7b155c3fd"
+"/tests/surface.rs::formatting_comments_and_bodies_do_not_change_the_hash" = "sha256:d7c4f055261df4f236497a50296c3e0d8b006c8987dbc398c888bad11b6b745c"
+"/tests/surface.rs::syntax_errors_are_reported_with_a_position" = "sha256:d0a7603043d47052efc7a6c54406c2084ab75248a94232331d7768f717f1d754"
+"/tests/surface_rust.rs::formatting_comments_and_bodies_do_not_change_the_hash" = "sha256:d9277e24f70919c07319d99c164578c13cf01427c920668cfa7f7504ad75f012"
+"/tests/surface_rust.rs::test_files_and_child_layers_are_not_owned" = "sha256:2b7dfea45b998e69be8c02e9eedd2fbce20e334ef9db9b40c93ee7bc94424caf"
+only_plain_pub_counts = "sha256:f2937b1daa9ce3e0f0132c49eccde61a47065d38977a309971a52cce730b823e"

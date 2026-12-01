@@ -1,0 +1,36 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:0d7d75fe3d001924d9a7651725850b9108c270140844634d098705cc223c4b0a"
+doc_hash = "sha256:29b09065efabb59a792fc554ad638b1e14adb4428f970aeb647d916552944495"
+surface = [
+  "field TestFn.body_hash: String",
+  "field TestFn.file: String",
+  "field TestFn.name: String",
+  "files: enum SourceLang",
+  "files: fn is_test_file(path: &Path) -> bool",
+  "files: fn lang_of(path: &Path) -> Option<SourceLang>",
+  "files: variant SourceLang.Go",
+  "files: variant SourceLang.Python",
+  "files: variant SourceLang.Rust",
+  "fn check_references(root: &Path, layer_dir: &Path, cfg: &Config, doc: &ContextFile, surface: &Surface) -> Result<Vec<Finding>>",
+  "fn find_test(root: &Path, layer_dir: &Path, cfg: &Config, target: &str) -> Result<Option<TestFn>>",
+  "fn invariant_test_hashes(root: &Path, layer_dir: &Path, cfg: &Config, doc: &ContextFile) -> Result<BTreeMap<String, String>>",
+  "go: fn find_tests(src: &[u8], file: &str) -> Result<Vec<TestFn>>",
+  "hash: fn body_hash(body: Node<'_>, src: &[u8]) -> String",
+  "python: fn find_tests(src: &[u8], file: &str) -> Result<Vec<TestFn>>",
+  "rust: fn find_tests(src: &[u8], file: &str) -> Result<Vec<TestFn>>",
+  "struct TestFn",
+  "symbol: fn resolves(root: &Path, layer_dir: &Path, cfg: &Config, surface: &Surface, target: &str) -> Result<bool>",
+  "symbol: fn surface_defines(entries: &[String], target: &str) -> bool",
+]
+
+[invariant_tests]
+check_references_reports_r001 = "sha256:b760854f6833784b69a995cbf89c9333cedbafc5215dec790fdb437d4f6a6a37"
+find_test_discovers_go_python_and_rust = "sha256:57e82b9049c2e873a386701e2f319806b96d7f66f7e046da27f289504933a7e8"
+invariant_test_hashes_keys_by_target = "sha256:c7f6e533f56019e39fac64f929c16bb228d7a78272d8fa56fc0d8a87073fad60"
+reformatting_does_not_change_body_hash = "sha256:78199cc830c68a65617dde939eab91e08d91f0e64d6c1307b2bd6b5b91fc1ad3"

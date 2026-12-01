@@ -1,0 +1,44 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:b7c30e7163f39e471e9985dea33e9b8e1126b79b4251a9be7032a0a02e72968c"
+doc_hash = "sha256:01b4dab9b9167c9ab7da35c551abe112d094a31b7637cf89ec84a2d9c2b38bbc"
+surface = [
+  "const INITIAL_VERSION: &str",
+  "const LOCK_FILE: &str",
+  "const SCHEMA: u32",
+  "field Ack.reason: String",
+  "field Ack.surface_hash: String",
+  "field Lock.ack: Option<Ack>",
+  "field Lock.doc_hash: String",
+  "field Lock.extractors: Vec<String>",
+  "field Lock.invariant_tests: BTreeMap<String, String>",
+  "field Lock.schema: u32",
+  "field Lock.surface: Vec<String>",
+  "field Lock.surface_hash: String",
+  "field Lock.version: String",
+  "field SurfaceDiff.added: Vec<String>",
+  "field SurfaceDiff.removed: Vec<String>",
+  "fn bump(version: &str, class: ChangeClass) -> Result<String>",
+  "fn classify(old: &[String], new: &[String], doc_changed: bool) -> Option<ChangeClass>",
+  "fn diff(old: &[String], new: &[String]) -> SurfaceDiff",
+  "fn parse(text: &str) -> Result<Lock>",
+  "fn read(layer_dir: &Path) -> Result<Option<Lock>>",
+  "fn render(lock: &Lock) -> String",
+  "fn write(layer_dir: &Path, lock: &Lock) -> Result<()>",
+  "struct Ack",
+  "struct Lock",
+  "struct SurfaceDiff",
+]
+
+[invariant_tests]
+bump_follows_semver_for_each_class = "sha256:912cd720fcbbfb114136156165823639a5a443ab2ffe21ada2bd46ea8968ec22"
+classify_doc_when_surface_unchanged_and_doc_changed = "sha256:0db63e4401c49056cf043d8c9be8c41a6501f18b9835ebaeed0343fe0e79e880"
+classify_only_added_is_additive = "sha256:0a5cc2de8b3e21e87749bfa772e5cbb0d93291fad7cb991f0c61c7b22c21428c"
+classify_removed_line_is_breaking = "sha256:2e46ec9692d7ffadb1146f7c16bf8d833854205266076b4dfd0e141cd2080038"
+parse_render_roundtrip = "sha256:67caad4c76f4e9e76da5cf8b866f72513afd7590a44ccf1d64022b2b7a43eebb"
+render_matches_design_key_order_and_trailing_newline = "sha256:51bb8647af4be0345e79656d0e0afa4393eb8fbadf3509c2265aab58747717c7"

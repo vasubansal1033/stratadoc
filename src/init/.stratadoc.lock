@@ -1,0 +1,18 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:237ed65245a102ab2f207867ec14e4f1457011374635cefbf3179d2401263a3e"
+doc_hash = "sha256:3ff0ddd11aceac571934945481d63f7b0b38f8084797de82c2b13e4b2a8db456"
+surface = [
+  "fn run(root: &Path, cfg: &Config) -> Result<ExitCode>",
+]
+
+[invariant_tests]
+"/tests/init.rs::second_run_changes_nothing" = "sha256:2ac6202787589ccacd6acac9a6fd1eddf5370e08be58d458449195f5f00d4367"
+adoption_keeps_every_line_and_demotes_headings = "sha256:c95e27ddabb9eb80d7fd6ce70000a5c1e1406a522bf1a01601a931217254ae91"
+config_enforce_is_empty_only_with_source = "sha256:f878629304ccbab7210687e172bb2208b41dd9bbe5ca19335ad6452225c09b6c"
+stub_parses_and_trips_f004_only_by_marker = "sha256:c5abf29537988f664b50e3b04d6969534256fc96aa5779b91122d18ac12b0d59"

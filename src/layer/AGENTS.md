@@ -31,5 +31,18 @@ that output never depends on file system order.
 - The walker respects .gitignore even outside a git repository (require_git is false), so fixtures behave the same with or without a .git directory.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `fn discover(root: &Path, cfg: &Config) -> Result<Vec<String>>`
+- `fn is_excluded(root: &Path, dir: &Path, cfg: &Config) -> Result<bool>`
+- `fn owned_files(root: &Path, layer_dir: &Path, cfg: &Config) -> Result<Vec<PathBuf>>`
+- `fn rel_path(root: &Path, path: &Path) -> String`
+
+### Dependencies
+
+- `.`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->
