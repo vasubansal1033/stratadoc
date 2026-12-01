@@ -28,6 +28,10 @@ const ATOMIC_KINDS: &[&str] = &[
     "rune_literal",
     "string",
     "concatenated_string",
+    // Rust: a lifetime is the tokens `'` and `a`, which must stay glued.
+    "lifetime",
+    "string_literal",
+    "char_literal",
 ];
 
 /// Decides whether a child should be left out of the rendering. It receives
@@ -91,12 +95,36 @@ const GLUED_CLOSE_PARENTS: &[&str] = &[
     "map_type",
 ];
 
+/// Kinds of node in which `<` and `>` delimit generic arguments (Rust).
+const GENERIC_PARENTS: &[&str] = &["type_arguments", "type_parameters", "bracketed_type"];
+
 fn needs_space(prev: &Token<'_>, next: &Token<'_>) -> bool {
-    const NO_SPACE_BEFORE: &[&str] = &[")", "]", "}", ",", ".", ":", ";"];
-    const NO_SPACE_AFTER: &[&str] = &["(", "[", "{", ".", "*", "**", "&", "...", "~", "@"];
+    const NO_SPACE_BEFORE: &[&str] = &[")", "]", "}", ",", ".", ":", ";", "::"];
+    const NO_SPACE_AFTER: &[&str] = &[
+        "(", "[", "{", ".", "*", "**", "&", "...", "~", "@", "::", "?",
+    ];
     let (p, n) = (prev.text.as_str(), next.text.as_str());
 
+    // Braces of a struct-like enum variant keep rustfmt's inner spaces:
+    // `C { x: u8 }`, but an empty pair stays `C {}`.
+    if (p == "{" && prev.grandparent == "enum_variant")
+        || (n == "}" && next.grandparent == "enum_variant")
+    {
+        return !(p == "{" && n == "}");
+    }
     if NO_SPACE_BEFORE.contains(&n) || NO_SPACE_AFTER.contains(&p) {
+        return false;
+    }
+    // Rust generics: `Vec<T>`, `fn f<T>(x: T)`. The angle brackets are glued
+    // to what they follow and enclose.
+    let generic = |t: &Token<'_>| GENERIC_PARENTS.contains(&t.parent);
+    if p == "<" && generic(prev) || n == ">" && generic(next) {
+        return false;
+    }
+    if n == "<" && generic(next) && (is_word(p) || p == ">") {
+        return false;
+    }
+    if p == ">" && generic(prev) && n == "(" {
         return false;
     }
     if n == "(" {
@@ -127,12 +155,16 @@ fn needs_space(prev: &Token<'_>, next: &Token<'_>) -> bool {
 fn drop_trailing_commas(tokens: Vec<Token<'_>>) -> Vec<Token<'_>> {
     let mut out: Vec<Token<'_>> = Vec::with_capacity(tokens.len());
     for tok in tokens {
-        if matches!(tok.text.as_str(), ")" | "]" | "}")
-            && out.last().is_some_and(|prev| prev.text == ",")
-        {
+        let closes = matches!(tok.text.as_str(), ")" | "]" | "}")
+            || (tok.text == ">" && GENERIC_PARENTS.contains(&tok.parent));
+        if closes && out.last().is_some_and(|prev| prev.text == ",") {
             out.pop();
         }
         out.push(tok);
+    }
+    // A trailing comma at the very end happens in a Rust `where` clause.
+    if out.last().is_some_and(|t| t.text == ",") {
+        out.pop();
     }
     out
 }
