@@ -285,7 +285,7 @@ Dependencies are not part of the surface hash. Adding an import of another layer
 
 ## Configuration
 
-`stratadoc.toml` lives at the repository root. Unknown keys are rejected, so a typo fails loudly. The current release accepts `version`, `context_file` and `layers.exclude`; the rest are added as the milestones in the section "Roadmap" land.
+`stratadoc.toml` lives at the repository root. Unknown keys are rejected, so a typo fails loudly. Every key below is accepted, with the defaults shown, although a key has no effect until the milestone that uses it lands (section "Roadmap"). Two keys are not in the example: `rules.description_banned_prefixes`, the list of phrases a description must not start with, and `rules.allow_cycles`, which turns off rule D003. When `languages.python.source_roots` is absent it defaults to `["."]`, and when `outputs.mirror` is absent no mirror is written.
 
 ```toml
 version = 1
