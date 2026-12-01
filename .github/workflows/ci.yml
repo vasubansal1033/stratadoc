@@ -39,3 +39,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.90
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --all-targets
+
+  # stratadoc gates its own source. On pull requests the transition check
+  # compares every lock with the base branch, which catches hand-edited locks.
+  stratadoc:
+    name: stratadoc check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check context files
+        if: github.event_name == 'pull_request'
+        run: cargo run --quiet -- check --format github --base origin/${{ github.base_ref }}
+      - name: Check context files
+        if: github.event_name != 'pull_request'
+        run: cargo run --quiet -- check --format github
