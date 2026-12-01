@@ -143,4 +143,35 @@ mod tests {
         let got = split_nul(vec!["a b.rs\0c.rs\0".to_string()]);
         assert_eq!(got, ["a b.rs", "c.rs"]);
     }
+
+    fn git(root: &Path, args: &[&str]) {
+        let st = Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .status()
+            .unwrap();
+        assert!(st.success(), "{args:?}");
+    }
+
+    #[test]
+    fn staged_and_changed_files_come_from_git() {
+        let dir = tempfile::tempdir().unwrap();
+        let r = dir.path();
+        git(r, &["init", "-q"]);
+        std::fs::write(r.join("a.txt"), "1").unwrap();
+        std::fs::write(r.join("b.txt"), "1").unwrap();
+        git(r, &["add", "."]);
+        git(r, &["commit", "-q", "-m", "init"]);
+        std::fs::write(r.join("a.txt"), "2").unwrap();
+        git(r, &["add", "a.txt"]);
+        std::fs::write(r.join("b.txt"), "2").unwrap();
+        std::fs::write(r.join("new file.txt"), "x").unwrap();
+        assert_eq!(staged_files(r).unwrap(), ["a.txt"]);
+        assert_eq!(
+            changed_files(r).unwrap(),
+            ["a.txt", "b.txt", "new file.txt"]
+        );
+    }
 }
