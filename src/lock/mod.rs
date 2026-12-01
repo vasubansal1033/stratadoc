@@ -145,8 +145,16 @@ pub fn diff(old: &[String], new: &[String]) -> SurfaceDiff {
 
 /// Classifies a change. `None` when neither the surface nor the doc changed.
 pub fn classify(old: &[String], new: &[String], doc_changed: bool) -> Option<ChangeClass> {
-    let _ = (old, new, doc_changed);
-    todo!("stream C")
+    let SurfaceDiff { added, removed } = diff(old, new);
+    if !removed.is_empty() {
+        Some(ChangeClass::Breaking)
+    } else if !added.is_empty() {
+        Some(ChangeClass::Additive)
+    } else if doc_changed {
+        Some(ChangeClass::Doc)
+    } else {
+        None
+    }
 }
 
 /// Applies the semver bump for `class` to `version` (`breaking` bumps major,
@@ -303,6 +311,30 @@ mod tests {
     fn diff_empty_when_surfaces_match() {
         let lines = vec!["a".into(), "b".into()];
         assert_eq!(diff(&lines, &lines), SurfaceDiff::default());
+    }
+
+    #[test]
+    fn classify_removed_line_is_breaking() {
+        let old = vec!["a".into(), "b".into()];
+        let new = vec!["a".into()];
+        assert_eq!(classify(&old, &new, false), Some(ChangeClass::Breaking));
+        // A changed signature is one removed + one added line.
+        let new = vec!["a".into(), "c".into()];
+        assert_eq!(classify(&old, &new, true), Some(ChangeClass::Breaking));
+    }
+
+    #[test]
+    fn classify_only_added_is_additive() {
+        let old = vec!["a".into()];
+        let new = vec!["a".into(), "b".into()];
+        assert_eq!(classify(&old, &new, false), Some(ChangeClass::Additive));
+    }
+
+    #[test]
+    fn classify_doc_when_surface_unchanged_and_doc_changed() {
+        let lines = vec!["a".into()];
+        assert_eq!(classify(&lines, &lines, true), Some(ChangeClass::Doc));
+        assert_eq!(classify(&lines, &lines, false), None);
     }
 
     #[test]
