@@ -16,14 +16,44 @@ fn fixture(name: &str) -> String {
         .into_owned()
 }
 
+/// Asserts that a designed but unbuilt command exits with code 2 and says so.
+/// Each planned command has its own test below; the stream that builds a
+/// command deletes that command's test and adds real ones.
+fn assert_planned(args: &[&str]) {
+    let out = stratadoc().args(args).output().unwrap();
+    assert_eq!(out.status.code(), Some(2), "{args:?}");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("not implemented yet"), "{args:?}: {stderr}");
+}
+
 #[test]
-fn planned_commands_exit_with_code_2() {
-    for cmd in ["init", "check", "lock", "sync"] {
-        let out = stratadoc().arg(cmd).output().unwrap();
-        assert_eq!(out.status.code(), Some(2), "{cmd}");
-        let stderr = String::from_utf8_lossy(&out.stderr);
-        assert!(stderr.contains("not implemented yet"), "{cmd}: {stderr}");
-    }
+fn planned_init_exits_with_code_2() {
+    assert_planned(&["init"]);
+}
+
+#[test]
+fn planned_check_exits_with_code_2() {
+    assert_planned(&["check"]);
+}
+
+#[test]
+fn planned_lock_exits_with_code_2() {
+    assert_planned(&["lock"]);
+}
+
+#[test]
+fn planned_sync_exits_with_code_2() {
+    assert_planned(&["sync"]);
+}
+
+#[test]
+fn planned_explain_exits_with_code_2() {
+    assert_planned(&["explain", "."]);
+}
+
+#[test]
+fn planned_hook_install_exits_with_code_2() {
+    assert_planned(&["hook", "install"]);
 }
 
 #[test]
