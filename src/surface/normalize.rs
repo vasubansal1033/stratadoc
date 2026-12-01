@@ -155,9 +155,9 @@ fn needs_space(prev: &Token<'_>, next: &Token<'_>) -> bool {
 fn drop_trailing_commas(tokens: Vec<Token<'_>>) -> Vec<Token<'_>> {
     let mut out: Vec<Token<'_>> = Vec::with_capacity(tokens.len());
     for tok in tokens {
-        if matches!(tok.text.as_str(), ")" | "]" | "}")
-            && out.last().is_some_and(|prev| prev.text == ",")
-        {
+        let closes = matches!(tok.text.as_str(), ")" | "]" | "}")
+            || (tok.text == ">" && GENERIC_PARENTS.contains(&tok.parent));
+        if closes && out.last().is_some_and(|prev| prev.text == ",") {
             out.pop();
         }
         out.push(tok);
