@@ -6,6 +6,8 @@
 //! The signatures in this file were fixed by stream S0 and are used by other
 //! streams. Do not change them; add new items instead.
 
+mod layers;
+mod lock_cmd;
 mod state;
 #[cfg(test)]
 mod testutil;
@@ -53,8 +55,7 @@ pub fn transition_check(
 }
 
 pub fn lock(root: &Path, cfg: &Config, opts: &LockOptions) -> Result<ExitCode> {
-    let _ = (root, cfg, opts);
-    bail!("not implemented yet; see docs/design.md, section \"Roadmap\", for when it lands")
+    lock_cmd::run(root, cfg, opts)
 }
 
 pub fn explain(root: &Path, cfg: &Config, layer: &Path) -> Result<ExitCode> {
