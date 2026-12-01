@@ -8,15 +8,30 @@ depends_on: [., src/doc, src/layer]
 
 ## Purpose
 
-The init command. It detects the languages in the repository, writes a
-stratadoc.toml with an empty enforce list so adoption starts with warnings,
-and writes a marked stub context file in every required directory that lacks
-one. An existing context file keeps its text under a Notes heading. Not yet
-built: milestone M4, stream H.
+The init command. It scans the repository for Go, Python and Rust source,
+writes a stratadoc.toml that requires layers under internal, pkg and src when
+they hold code, and sets an empty enforce list when source already exists, so
+adoption starts with warnings. It writes a marked stub context file in every
+required directory that lacks one. An existing context file without
+frontmatter is kept whole under a Notes heading, with frontmatter and stub
+sections added. Running it twice changes nothing.
+
+## Invariants
+
+- An existing stratadoc.toml is never overwritten.
+  [test: /tests/init.rs::second_run_changes_nothing]
+- Adoption keeps every line of the original file.
+  [test: adoption_keeps_every_line_and_demotes_headings]
+- Every stub section carries the stub marker, so the check reports F004 until it is replaced.
+  [test: stub_parses_and_trips_f004_only_by_marker]
+- Enforce is written as an empty list only when the repository already has source code.
+  [test: config_enforce_is_empty_only_with_source]
 
 ## Start here
 
 - [symbol: run] is the whole command.
+- [symbol: adopted] turns an existing file into a context file; [symbol: stub] writes a new one.
+- [symbol: render_config] decides what stratadoc.toml contains.
 
 ## Gotchas
 

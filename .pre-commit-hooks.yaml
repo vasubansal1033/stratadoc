@@ -1,0 +1,18 @@
+# Hooks for the pre-commit framework (https://pre-commit.com).
+#
+# `stratadoc` builds the tool from this repository with cargo. Use
+# `stratadoc-system` when stratadoc is already on PATH.
+- id: stratadoc
+  name: stratadoc
+  description: Check that context files match the code in staged layers
+  entry: stratadoc check --staged
+  language: rust
+  pass_filenames: false
+  always_run: true
+- id: stratadoc-system
+  name: stratadoc
+  description: Check that context files match the code in staged layers
+  entry: stratadoc check --staged
+  language: system
+  pass_filenames: false
+  always_run: true

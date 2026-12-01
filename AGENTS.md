@@ -22,8 +22,6 @@ docs/design.md.
 
 - Unknown keys in stratadoc.toml are rejected instead of ignored.
   [test: unknown_keys_are_rejected]
-- Commands that are designed but not built exit with code 2 and say so.
-  [test: /tests/cli.rs::planned_init_exits_with_code_2]
 
 ## Start here
 

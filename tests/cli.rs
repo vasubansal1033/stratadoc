@@ -16,26 +16,6 @@ fn fixture(name: &str) -> String {
         .into_owned()
 }
 
-/// Asserts that a designed but unbuilt command exits with code 2 and says so.
-/// Each planned command has its own test below; the stream that builds a
-/// command deletes that command's test and adds real ones.
-fn assert_planned(args: &[&str]) {
-    let out = stratadoc().args(args).output().unwrap();
-    assert_eq!(out.status.code(), Some(2), "{args:?}");
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    assert!(stderr.contains("not implemented yet"), "{args:?}: {stderr}");
-}
-
-#[test]
-fn planned_init_exits_with_code_2() {
-    assert_planned(&["init"]);
-}
-
-#[test]
-fn planned_hook_install_exits_with_code_2() {
-    assert_planned(&["hook", "install"]);
-}
-
 #[test]
 fn surface_json_has_stable_fields() {
     let root = fixture("repo");
