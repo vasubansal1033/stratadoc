@@ -6,6 +6,11 @@
 //! The signatures in this file were fixed by stream S0 and are used by other
 //! streams. Do not change them; add new items instead.
 
+mod state;
+#[cfg(test)]
+mod testutil;
+mod tree;
+
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -33,8 +38,7 @@ pub fn tree_check(
     doc: &ContextFile,
     surface: &Surface,
 ) -> Result<Vec<Finding>> {
-    let _ = (root, cfg, layer, doc, surface);
-    todo!("stream F")
+    tree::run(root, cfg, layer, doc, surface)
 }
 
 /// G004 and G005 for `layers`, comparing each lock at `base` with the tree.
