@@ -3,7 +3,7 @@ name: sync
 description: Writes generated blocks, the root index, the mirror and agent adapters from the code.
 level: module
 owners: [vasubansal1033]
-depends_on: [., src/deps, src/doc, src/layer, src/surface]
+depends_on: [., src/deps, src/doc, src/layer, src/lock, src/surface]
 ---
 
 ## Purpose
@@ -38,13 +38,33 @@ adapter, the index or the mirror does.
 - [symbol: generated_block] renders one layer's block.
 - [symbol: check] applies F005 and O001.
 - [symbol: run] writes the outputs.
-- [file: src/sync/block.rs] builds the generated block; [file: src/sync/outputs.rs] builds the rest.
+- [file: block.rs] builds the generated block; [file: outputs.rs] builds the rest.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
 - Mirror tests are `#[cfg(unix)]`. On Windows without symlink support, `run` skips the mirror with a warning and `check` does not report O001 for those links.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `enum Output`
+- `fn check(root: &Path, cfg: &Config) -> Result<Vec<Finding>>`
+- `fn expected(root: &Path, cfg: &Config) -> Result<Vec<Output>>`
+- `fn generated_block(root: &Path, cfg: &Config, layers: &[String], layer: &str) -> Result<String>`
+- `fn run(root: &Path, cfg: &Config) -> Result<ExitCode>`
+- `variant Output.File { path: String, contents: String }`
+- `variant Output.Symlink { path: String, target: String }`
+
+### Dependencies
+
+- `.`
+- `src/deps`
+- `src/doc`
+- `src/layer`
+- `src/lock`
+- `src/surface`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

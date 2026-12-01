@@ -1,0 +1,51 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:c670b6bc33e902ccda13fdc96ae1913e02dc098b42714815df4fb07641053825"
+doc_hash = "sha256:46dc379de78bfb9665dde444814f2502ec21fd46003e93ec11d327d64cd193c1"
+surface = [
+  "enum Format",
+  "field CheckOptions.base: Option<String>",
+  "field CheckOptions.changed: bool",
+  "field CheckOptions.format: Format",
+  "field CheckOptions.layers: Vec<PathBuf>",
+  "field CheckOptions.staged: bool",
+  "field External.sync_check: fn(&Path, &Config) -> Result<Vec<Finding>>",
+  "field External.transition_check: TransitionFn",
+  "field External.tree_check: fn(&Path, &Config, &str, &ContextFile, &Surface) -> Result<Vec<Finding>>",
+  "fn collect(root: &Path, cfg: &Config, opts: &CheckOptions) -> Result<Vec<Finding>>",
+  "fn collect_with(root: &Path, cfg: &Config, opts: &CheckOptions, ext: &External) -> Result<Vec<Finding>>",
+  "fn run(root: &Path, cfg: &Config, opts: &CheckOptions) -> Result<ExitCode>",
+  "render: fn agent(cfg: &Config, findings: &[Finding]) -> String",
+  "render: fn counts(findings: &[Finding]) -> (usize, usize)",
+  "render: fn github(cfg: &Config, findings: &[Finding]) -> String",
+  "render: fn json(findings: &[Finding]) -> Result<String>",
+  "render: fn render(format: Format, cfg: &Config, findings: &[Finding]) -> Result<String>",
+  "render: fn text(findings: &[Finding]) -> String",
+  "rules: fn apply_enforce(cfg: &Config, findings: &mut [Finding])",
+  "rules: fn config_findings(cfg: &Config) -> Vec<Finding>",
+  "rules: fn missing_layers(root: &Path, cfg: &Config, layers: &[String]) -> Result<Vec<Finding>>",
+  "select: fn changed_files(root: &Path) -> Result<Vec<String>>",
+  "select: fn layers_of(layers: &[String], files: &[String]) -> BTreeSet<String>",
+  "select: fn name_of(root: &Path, given: &Path) -> Result<String>",
+  "select: fn owner<'a>(layers: &'a [String], file: &str) -> Option<&'a String>",
+  "select: fn staged_files(root: &Path) -> Result<Vec<String>>",
+  "struct CheckOptions",
+  "struct External",
+  "variant Format.Agent",
+  "variant Format.Github",
+  "variant Format.Json",
+  "variant Format.Text",
+]
+
+[invariant_tests]
+"/tests/check.rs::naming_a_directory_that_is_not_a_layer_exits_with_code_2" = "sha256:27940ce65abfd9f3dd03c4612b2f81d33e6052209aaf4fbb3719be029add8d5b"
+enforce_downgrades_outside_globs = "sha256:1a99a91b34d5c18d747ae42b958465152d82ae1f18211959f4c543f7287ec320"
+enforce_turns_errors_into_warnings = "sha256:4210d0d3c309031c0ae7e15960083df46abeb3dbefaa15b9b1513a848ed4cdb8"
+github_lines = "sha256:172bcf90407ba2881f3709892067ce5c168184788c263b511158cdcae9f8a430"
+named_layer_narrows_reporting = "sha256:b7a0362ba8e0f7a474f73f1d13a1f197c8fe2efa8bd8929a64f15bc86be1c7f0"
+owner_is_nearest_layer = "sha256:644581376f205192e0c321b5b6d29a0b36d670612f5f7b9613fed39d73793b66"

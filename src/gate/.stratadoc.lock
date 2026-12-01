@@ -1,0 +1,41 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:bd64d719d26828f67b76dffa5df9eb572dc10cfc759845a824ad8342e9633506"
+doc_hash = "sha256:09df29f955f05832a482285dbfe7491f7bdac3fe1b963904603c34832a5e1d57"
+surface = [
+  "field LockOptions.ack: Option<String>",
+  "field LockOptions.all: bool",
+  "field LockOptions.extractor_upgrade: bool",
+  "field LockOptions.layers: Vec<PathBuf>",
+  "fn explain(root: &Path, cfg: &Config, layer: &Path) -> Result<ExitCode>",
+  "fn lock(root: &Path, cfg: &Config, opts: &LockOptions) -> Result<ExitCode>",
+  "fn transition_check(root: &Path, cfg: &Config, base: &str, layers: &[String]) -> Result<Vec<Finding>>",
+  "fn tree_check(root: &Path, cfg: &Config, layer: &str, doc: &ContextFile, surface: &Surface) -> Result<Vec<Finding>>",
+  "struct LockOptions",
+  "testutil: const PURPOSE: &str",
+  "testutil: const SRC: &str",
+  "testutil: const TEST_SRC: &str",
+  "testutil: field Repo.cfg: Config",
+  "testutil: field Repo.dir: TempDir",
+  "testutil: fn Repo.load(&self) -> (ContextFile, Surface)",
+  "testutil: fn Repo.new() -> Repo",
+  "testutil: fn Repo.root(&self) -> &Path",
+  "testutil: fn Repo.write(&self, name: &str, text: &str)",
+  "testutil: fn doc_text(extra_invariant: &str) -> String",
+  "testutil: struct Repo",
+]
+
+[invariant_tests]
+breaking_change_cannot_be_acked = "sha256:f329cbc6dd2cc83c6b9aabbeae1647f5b0e04a44fb271a124de142f3f0f78215"
+changed_doc_is_g002 = "sha256:52c6baa1d5b16a4a2e87557e71741d36cf7c6b821c12a94b1cb64933999147eb"
+changed_surface_is_g001_with_diff_lines = "sha256:4ac7c0a7566c98a55be36ecdbc37bb6f9f75db22a6516de06bdd0cfaa05a2a89"
+extractor_upgrade_refuses_when_doc_also_changed = "sha256:baec230a14ea7f2b60346003aeba6785af04864725184d37fbb85fe66161dc31"
+hand_edited_lock_without_doc_change_is_g004 = "sha256:adf610ab602bd64cb26bab403ab3fee660648718e9d7f35a116db8c26d02b331"
+missing_lock_is_l002 = "sha256:81dd6b856005364469def2e456b9cb0f3f438769af69a3c1e4aa9ddfaaa3da13"
+unresolved_reference_blocks_locking = "sha256:1f467d5536926fc5f486c69401b6775dc43c27f6d1b0b3b96e58547dfb23ff47"
+wrong_version_bump_is_g005 = "sha256:cf4524e68edf30efbb4ff47cbd4ed0e1b720224f431b19bc80f4dd3db79e8043"

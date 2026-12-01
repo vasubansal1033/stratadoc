@@ -1,0 +1,19 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:3f09e5de0a224d2eada5b37129d543d8770461d176ddbd114c74a5cb9a8be86f"
+doc_hash = "sha256:c8d6e0252e92f5a989b869b6a2eb7f9718a7f33763251e0f284c5ecede580563"
+surface = [
+  "field HookOptions.claude: bool",
+  "fn install(root: &Path, opts: &HookOptions) -> Result<ExitCode>",
+  "struct HookOptions",
+]
+
+[invariant_tests]
+"/tests/hook.rs::active_stop_hook_never_blocks_again" = "sha256:8c34d1d12b870bda27f9ac590e9b24c8a0e3df3e68850847ae494d57d35a80be"
+foreign_hooks_are_not_overwritten = "sha256:0b78eff4d03fecd85885360583f59e24f7a09ee8c063f8797ed68470335d13d0"
+stop_hook_is_added_once_and_keeps_other_settings = "sha256:27b181e57d8c5426b4bbf8fe31a0eca0de917b5582629b50ea75e739b3919447"

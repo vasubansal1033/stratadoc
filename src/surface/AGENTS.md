@@ -45,5 +45,46 @@ plain `pub` items count, `#[cfg(test)]` code and `tests/` files do not.
 - Changing a spacing rule or a query changes output for unchanged input, so it requires bumping EXTRACTOR_VERSION in the affected language module and updating the golden tests.
 
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `enum Lang`
+- `field FileSurface.entries: BTreeSet<String>`
+- `field FileSurface.imports: BTreeSet<String>`
+- `field Surface.entries: Vec<String>`
+- `field Surface.extractors: Vec<String>`
+- `field Surface.files: Vec<String>`
+- `field Surface.hash: String`
+- `field Surface.imports: Vec<String>`
+- `field Surface.layer: String`
+- `fn Lang.extractor_version(self) -> &'static str`
+- `fn Lang.from_path(path: &Path) -> Option<Lang>`
+- `fn Lang.is_test_file(self, path: &Path) -> bool`
+- `fn extract_layer(root: &Path, layer_dir: &Path, cfg: &Config) -> Result<Surface>`
+- `fn hash_entries(entries: &[String]) -> String`
+- `go: const EXTRACTOR_VERSION: &str`
+- `go: fn extract(src: &[u8], package: &str) -> Result<FileSurface>`
+- `go: fn language() -> Language`
+- `normalize: fn keep_all(_: Node, _: Option<&str>) -> bool`
+- `normalize: fn render(node: Node, src: &[u8], skip: &SkipFn) -> String`
+- `normalize: type SkipFn<'a> = dyn Fn(Node, Option<&str>) -> bool + 'a`
+- `python: const EXTRACTOR_VERSION: &str`
+- `python: fn extract(src: &[u8], module: &str) -> Result<FileSurface>`
+- `python: fn language() -> Language`
+- `rust: const EXTRACTOR_VERSION: &str`
+- `rust: fn extract(src: &[u8], module: &str) -> Result<FileSurface>`
+- `rust: fn language() -> Language`
+- `struct FileSurface`
+- `struct Surface`
+- `variant Lang.Go`
+- `variant Lang.Python`
+- `variant Lang.Rust`
+
+### Dependencies
+
+- `.`
+- `src/layer`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

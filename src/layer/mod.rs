@@ -8,7 +8,7 @@
 //! Every list returned here is sorted by its `/`-separated relative path, so
 //! the output does not depend on the order the file system returns entries in.
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use anyhow::{Context, Result};
 use ignore::WalkBuilder;
@@ -60,9 +60,16 @@ fn walker(root: &Path, start: &Path, cfg: &Config) -> Result<WalkBuilder> {
 /// subdirectories that are layers of their own, excluded paths and files
 /// ignored by git.
 pub fn owned_files(root: &Path, layer_dir: &Path, cfg: &Config) -> Result<Vec<PathBuf>> {
+    // Callers build the root layer's directory as `root.join(".")`. Drop the
+    // `.` components, or every walked path keeps a `./` and the exclude globs,
+    // which are relative to the root, never match.
+    let layer_dir: PathBuf = layer_dir
+        .components()
+        .filter(|c| !matches!(c, Component::CurDir))
+        .collect();
     let context_file = cfg.context_file.clone();
-    let top = layer_dir.to_path_buf();
-    let mut builder = walker(root, layer_dir, cfg)?;
+    let top = layer_dir.clone();
+    let mut builder = walker(root, &layer_dir, cfg)?;
     builder.filter_entry(move |e| {
         let is_dir = e.file_type().is_some_and(|t| t.is_dir());
         !(is_dir && e.path() != top && e.path().join(&context_file).is_file())

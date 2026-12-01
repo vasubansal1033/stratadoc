@@ -3,7 +3,7 @@ name: hook
 description: Installs the git pre-commit hook and the Claude Code Stop hook that run the check.
 level: module
 owners: [vasubansal1033]
-depends_on: [.]
+depends_on: []
 ---
 
 ## Purpose
@@ -23,7 +23,7 @@ a hook it did not write.
 - Installing the Claude hook twice registers it once and keeps other settings.
   [test: stop_hook_is_added_once_and_keeps_other_settings]
 - The Stop hook blocks only when the check exits 1, and never when stop_hook_active is true.
-  [test: /tests/hook.rs::stop_script::active_stop_hook_never_blocks_again]
+  [test: /tests/hook.rs::active_stop_hook_never_blocks_again]
 
 ## Start here
 
@@ -32,8 +32,18 @@ a hook it did not write.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
-
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `field HookOptions.claude: bool`
+- `fn install(root: &Path, opts: &HookOptions) -> Result<ExitCode>`
+- `struct HookOptions`
+
+### Dependencies
+
+_None._
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

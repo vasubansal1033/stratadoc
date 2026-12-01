@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use stratadoc::config::Config;
-use stratadoc::{layer, surface};
+use stratadoc::{config, layer, surface};
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -140,4 +140,22 @@ fn syntax_errors_are_reported_with_a_position() {
 fn layers_are_discovered_in_sorted_order() {
     let layers = layer::discover(&fixture("repo"), &Config::default()).unwrap();
     assert_eq!(layers, ["internal/auth", "internal/auth/mfa", "py/billing"]);
+}
+
+#[test]
+fn root_layer_written_as_dot_still_honours_excludes() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::write(
+        root.join("stratadoc.toml"),
+        "[layers]\nexclude = [\"skip/**\"]\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("skip")).unwrap();
+    std::fs::write(root.join("skip/bad.go"), "package bad\nfunc (\n").unwrap();
+    std::fs::write(root.join("ok.go"), "package ok\n\nfunc Ok() {}\n").unwrap();
+    let (root, cfg) = config::discover(&root).unwrap();
+    let files = layer::owned_files(&root, &root.join("."), &cfg).unwrap();
+    let rel: Vec<String> = files.iter().map(|f| layer::rel_path(&root, f)).collect();
+    assert_eq!(rel, ["ok.go", "stratadoc.toml"]);
 }

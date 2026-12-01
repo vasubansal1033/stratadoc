@@ -35,8 +35,18 @@ sections added. Running it twice changes nothing.
 
 ## Gotchas
 
-- The signatures in mod.rs were fixed by stream S0 (see docs/streams.md) because other modules call them. Add new items instead of changing them.
-
 <!-- stratadoc:generated:start -->
-_Written by `stratadoc sync` once milestone M4 (Rust extractor) lands. Until then this block is intentionally empty._
+### Exports
+
+- `fn run(root: &Path, cfg: &Config) -> Result<ExitCode>`
+
+### Dependencies
+
+- `.`
+- `src/doc`
+- `src/layer`
+
+### Child layers
+
+_None._
 <!-- stratadoc:generated:end -->

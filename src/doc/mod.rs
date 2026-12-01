@@ -386,6 +386,12 @@ mod tests {
     }
 
     #[test]
+    fn q001_ignores_init_stub_paragraphs() {
+        let stub = format!("## Purpose\n\n{STUB_MARKER}\n{DUP}\n");
+        assert!(q001(&stub, &stub, "warn").is_empty());
+    }
+
+    #[test]
     fn q001_reports_each_layer_with_collapsed_whitespace() {
         let a = format!("## Purpose\n\nintro\n\n{DUP}\n");
         let b = format!(

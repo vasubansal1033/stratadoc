@@ -1,0 +1,21 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:0476953fc8ef41a54c8b66efa638f02cd03738e46c090b88fbf65db550883e73"
+doc_hash = "sha256:36fc22c79323c6de4da0511242873016df7449a5269919b0e4b77394b46d9bc7"
+surface = [
+  "fn check(root: &Path, cfg: &Config, layers: &[String], docs: &BTreeMap<String, ContextFile>) -> Result<Vec<Finding>>",
+  "fn resolve_layer(root: &Path, cfg: &Config, layers: &[String], layer: &str) -> Result<BTreeSet<String>>",
+]
+
+[invariant_tests]
+child_may_import_ancestor_without_declaring_it = "sha256:5c78192885011e426fb7607c5a8edc17bb2bf7a63b1742009538d7be4ae76d65"
+cycle_is_d003_unless_allowed = "sha256:91ffa1dd538ba886881d5db7224fc0cd04085e60b6346cba2dc600c42cc5e6a1"
+go_imports_resolve_through_module_path = "sha256:2e39983df4abb4187bbe8f4ef75e0f21887b1e0e871e3e7f21c8513f10ebb14c"
+python_relative_imports_resolve_from_the_importing_package = "sha256:dc37d8c46c70a9814c52789ada0c33ec93cba37239099305f38c28a5f49977c2"
+rust_crate_paths_resolve_to_the_deepest_owning_layer = "sha256:0aec2e244ab5ea4d451daa742045fd2225d5c30338fe2fd14b760dc23044a602"
+undeclared_import_is_d001_and_unused_dependency_is_d002 = "sha256:123be6b3bc8f470e53c409bcb0c1994c128b998f08525a0849999cad1b59def2"

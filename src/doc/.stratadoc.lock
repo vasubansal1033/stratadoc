@@ -1,0 +1,62 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:460b60afb00e5f21edeaf6a443cd2438a7e91c9b20d7ea3d282e877935ead9ef"
+doc_hash = "sha256:feea04985cd0dc45b004f07543cfc19e438e9ea48eb4f33bc9f84493556dc478"
+surface = [
+  "const GENERATED_END: &str",
+  "const GENERATED_START: &str",
+  "const STUB_MARKER: &str",
+  "enum Level",
+  "enum RefKind",
+  "field ContextFile.frontmatter: Option<Frontmatter>",
+  "field ContextFile.frontmatter_error: Option<String>",
+  "field ContextFile.generated: Option<std::ops::Range<usize>>",
+  "field ContextFile.sections: Vec<Section>",
+  "field ContextFile.text: String",
+  "field Frontmatter.depends_on: Vec<String>",
+  "field Frontmatter.description: String",
+  "field Frontmatter.level: Level",
+  "field Frontmatter.name: String",
+  "field Frontmatter.owners: Vec<String>",
+  "field Item.line: usize",
+  "field Item.references: Vec<Reference>",
+  "field Item.text: String",
+  "field Reference.kind: RefKind",
+  "field Reference.line: usize",
+  "field Reference.target: String",
+  "field Section.body: String",
+  "field Section.heading: String",
+  "field Section.items: Vec<Item>",
+  "field Section.line: usize",
+  "fn ContextFile.doc_hash(&self) -> String",
+  "fn ContextFile.generated_body(&self) -> Option<&str>",
+  "fn ContextFile.references(&self) -> Vec<&Reference>",
+  "fn ContextFile.section(&self, heading: &str) -> Option<&Section>",
+  "fn ContextFile.with_generated(&self, body: &str) -> String",
+  "fn check(layer: &str, file: &str, doc: &ContextFile, cfg: &Config) -> Vec<Finding>",
+  "fn duplicate_paragraphs(docs: &[(String, String, &ContextFile)], cfg: &Config) -> Vec<Finding>",
+  "fn load(path: &Path) -> Result<ContextFile>",
+  "fn parse(text: &str) -> ContextFile",
+  "struct ContextFile",
+  "struct Frontmatter",
+  "struct Item",
+  "struct Reference",
+  "struct Section",
+  "variant Level.Module",
+  "variant Level.Package",
+  "variant RefKind.File",
+  "variant RefKind.Symbol",
+  "variant RefKind.Test",
+]
+
+[invariant_tests]
+description_rules = "sha256:0d10e6d3c84bc81d231c183534f3cc9f66de1e5b06d995f1b705326d85ef34a9"
+doc_hash_ignores_whitespace_and_generated_block = "sha256:fe8dcf02c67e581470c1db6bf5538f4fa78c473177113dc47e247f4bca607846"
+generated_block_is_found_and_replaced = "sha256:a12a55e3aaa9f79388f8d3dede910ccc92d948239841275ec87495c75f91cede"
+missing_or_bad_frontmatter_is_recorded_not_fatal = "sha256:b79427e0aa81ca2da5ba0788c7e9608a459a1b16301c084d3fc77cb800fe380f"
+q001_severity_follows_config_and_short_paragraphs_are_ignored = "sha256:d9576869c54b7fb32479d944e75ee2e5f24c4e9a5e0f727951cc7ccf51f7f538"

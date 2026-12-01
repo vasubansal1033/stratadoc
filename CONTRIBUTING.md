@@ -34,7 +34,20 @@ The check is a pure function of the files in the repository. Anything that needs
 
 #### Keep the context files current
 
-Each directory under `src/` is a layer with an `AGENTS.md`. Until the change gate is built, keep them up to date by hand: if you change what a module exports or guarantees, update its `AGENTS.md` in the same commit, and make sure every `[test: ...]` reference still names a real test.
+Each directory under `src/` is a layer with an `AGENTS.md`, and stratadoc gates this repository the same way it gates any other. CI runs `stratadoc check` and, on pull requests, the transition check against the base branch. Before you push, run:
+
+```sh
+cargo run -- check
+```
+
+If you changed what a module exports, the check reports G001. Update that module's `AGENTS.md` (the hand-written sections only), then record the change and regenerate the generated blocks and the index:
+
+```sh
+cargo run -- lock src/<module>
+cargo run -- sync
+```
+
+To have this run on every commit, install the hook with `cargo run -- hook install`. It calls `stratadoc` from your `PATH`, so run `cargo install --path .` first.
 
 ## Adding a language
 

@@ -1,0 +1,19 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.0"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:6c892a13a06e859f44fe8f2353ae333fe4934fe9fad6dfe134ff521768f743e1"
+doc_hash = "sha256:197481d98fc356c0b5ee27dba111c80425ad550b1dd2b9fb63a163caec17566d"
+surface = [
+  "fn discover(root: &Path, cfg: &Config) -> Result<Vec<String>>",
+  "fn is_excluded(root: &Path, dir: &Path, cfg: &Config) -> Result<bool>",
+  "fn owned_files(root: &Path, layer_dir: &Path, cfg: &Config) -> Result<Vec<PathBuf>>",
+  "fn rel_path(root: &Path, path: &Path) -> String",
+]
+
+[invariant_tests]
+"/tests/surface.rs::child_layers_and_test_files_are_not_owned" = "sha256:9cf68df43fc2db9baf279bb7dd7b106a966a91615a117b0442ff37225f8babcd"
+"/tests/surface.rs::layers_are_discovered_in_sorted_order" = "sha256:5ef837fcd225d827d12ff4e64aec9404ad231a57e9c51bb48087559a6f227856"

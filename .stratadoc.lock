@@ -1,0 +1,71 @@
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+schema = 1
+version = "0.1.1"
+extractors = [
+  "rust@1",
+]
+surface_hash = "sha256:4e70d3d5eec001d3d626bf9c77c83b637b841f360e095dec486cd83e96861b92"
+doc_hash = "sha256:493bbb214d176ace6e381a29c09a1e04e220b598517d2835ad727eca3e405330"
+surface = [
+  "src::config: const CONFIG_FILE: &str",
+  "src::config: enum ChangeClass",
+  "src::config: enum RuleLevel",
+  "src::config: enum SkillsOutput",
+  "src::config: field Config.context_file: String",
+  "src::config: field Config.languages: LanguagesConfig",
+  "src::config: field Config.layers: LayersConfig",
+  "src::config: field Config.outputs: OutputsConfig",
+  "src::config: field Config.rules: RulesConfig",
+  "src::config: field Config.version: u32",
+  "src::config: field LanguagesConfig.python: PythonConfig",
+  "src::config: field LayersConfig.enforce: Option<Vec<String>>",
+  "src::config: field LayersConfig.exclude: Vec<String>",
+  "src::config: field LayersConfig.require: Vec<String>",
+  "src::config: field OutputsConfig.claude_md: bool",
+  "src::config: field OutputsConfig.index: String",
+  "src::config: field OutputsConfig.mirror: Option<String>",
+  "src::config: field OutputsConfig.skills: SkillsOutput",
+  "src::config: field PythonConfig.source_roots: Vec<String>",
+  "src::config: field RulesConfig.ack_allowed: Vec<ChangeClass>",
+  "src::config: field RulesConfig.allow_cycles: bool",
+  "src::config: field RulesConfig.description_banned_prefixes: Vec<String>",
+  "src::config: field RulesConfig.description_max_chars: usize",
+  "src::config: field RulesConfig.duplicate_paragraphs: RuleLevel",
+  "src::config: field RulesConfig.invariant_test_drift: bool",
+  "src::config: field RulesConfig.purpose_words: [usize; 2]",
+  "src::config: fn Config.parse(text: &str) -> Result<Config>",
+  "src::config: fn discover(start: &Path) -> Result<(PathBuf, Config)>",
+  "src::config: struct Config",
+  "src::config: struct LanguagesConfig",
+  "src::config: struct LayersConfig",
+  "src::config: struct OutputsConfig",
+  "src::config: struct PythonConfig",
+  "src::config: struct RulesConfig",
+  "src::config: variant ChangeClass.Additive",
+  "src::config: variant ChangeClass.Breaking",
+  "src::config: variant ChangeClass.Doc",
+  "src::config: variant RuleLevel.Error",
+  "src::config: variant RuleLevel.Off",
+  "src::config: variant RuleLevel.Warn",
+  "src::config: variant SkillsOutput.None",
+  "src::config: variant SkillsOutput.Package",
+  "src::finding: enum Severity",
+  "src::finding: field Finding.details: Vec<String>",
+  "src::finding: field Finding.file: Option<String>",
+  "src::finding: field Finding.layer: String",
+  "src::finding: field Finding.line: Option<usize>",
+  "src::finding: field Finding.message: String",
+  "src::finding: field Finding.rule: &'static str",
+  "src::finding: field Finding.severity: Severity",
+  "src::finding: fn Finding.at(mut self, file: impl Into<String>, line: Option<usize>) -> Self",
+  "src::finding: fn Finding.error(layer: impl Into<String>, rule: &'static str, message: impl Into<String>) -> Self",
+  "src::finding: fn Finding.warning(layer: impl Into<String>, rule: &'static str, message: impl Into<String>) -> Self",
+  "src::finding: fn Finding.with_details(mut self, details: Vec<String>) -> Self",
+  "src::finding: struct Finding",
+  "src::finding: variant Severity.Error",
+  "src::finding: variant Severity.Warning",
+]
+
+[invariant_tests]
+unknown_keys_are_rejected = "sha256:5ff56833e6886c3ffeea54d7f27b7a9403ec56758ab2b33e87ad20092510b87c"
