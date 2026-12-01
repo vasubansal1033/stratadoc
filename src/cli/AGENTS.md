@@ -3,7 +3,7 @@ name: cli
 description: Parses arguments, calls the library and formats results; owns the exit code contract.
 level: module
 owners: [vasubansal1033]
-depends_on: [., src/layer, src/surface]
+depends_on: [., src/check, src/gate, src/hook, src/init, src/layer, src/surface, src/sync]
 ---
 
 ## Purpose
@@ -16,7 +16,7 @@ the exit codes and output shapes are tested here.
 ## Invariants
 
 - Exit codes are 0 for success, 1 for violations, 2 for usage or configuration errors (including planned commands), and 3 for internal errors.
-  [test: /tests/cli.rs::planned_commands_exit_with_code_2]
+  [test: /tests/cli.rs::planned_init_exits_with_code_2]
   [test: /tests/cli.rs::errors_exit_with_code_2]
 - The JSON output of `surface` keeps the same set of fields.
   [test: /tests/cli.rs::surface_json_has_stable_fields]
