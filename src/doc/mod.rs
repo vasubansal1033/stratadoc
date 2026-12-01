@@ -16,6 +16,7 @@ use crate::config::Config;
 use crate::finding::Finding;
 
 mod parse;
+mod rules;
 
 pub const GENERATED_START: &str = "<!-- stratadoc:generated:start -->";
 pub const GENERATED_END: &str = "<!-- stratadoc:generated:end -->";
@@ -138,8 +139,7 @@ impl ContextFile {
 /// Rules F001 to F004 and the description rules for one layer. `file` is the
 /// context file path relative to the root, used in findings.
 pub fn check(layer: &str, file: &str, doc: &ContextFile, cfg: &Config) -> Vec<Finding> {
-    let _ = (layer, file, doc, cfg);
-    todo!("stream A")
+    rules::check(layer, file, doc, cfg)
 }
 
 /// Rule Q001 across all layers. Each tuple is (layer, file, context file).
@@ -232,5 +232,141 @@ mod tests {
             "---\nname: a\ndescription: d\nlevel: module\n---\n## Purpose\n```\n## Not\n```\n",
         );
         assert_eq!(d.sections.len(), 1);
+    }
+
+    fn cfg() -> Config {
+        Config::parse("version = 1\n").unwrap()
+    }
+
+    const PURPOSE: &str = "Owns the lifecycle of a user session after login: issuing a session with a signed token, refreshing it before expiry, and revoking it on logout. It does not authenticate credentials.";
+
+    fn doc_with(front: &str, rest: &str) -> ContextFile {
+        parse(&format!("---\n{front}---\n\n{rest}"))
+    }
+
+    fn good() -> String {
+        format!(
+            "## Purpose\n\n{PURPOSE}\n\n## Invariants\n\n- Once. [test: TestOnce]\n\n## Start here\n\n- [file: a.go] entry.\n"
+        )
+    }
+
+    const FRONT: &str =
+        "name: auth-session\ndescription: Issues and revokes sessions.\nlevel: package\n";
+
+    fn rules_of(d: &ContextFile) -> Vec<(&'static str, String)> {
+        check("x", "x/AGENTS.md", d, &cfg())
+            .into_iter()
+            .map(|f| (f.rule, f.message))
+            .collect()
+    }
+
+    #[test]
+    fn clean_file_has_no_findings() {
+        assert_eq!(rules_of(&doc_with(FRONT, &good())), vec![]);
+    }
+
+    #[test]
+    fn f001_for_missing_bad_and_unknown_frontmatter() {
+        for text in [
+            "## Purpose\n".to_string(),
+            format!("---\n{FRONT}bogus: 1\n---\n"),
+            "---\nname: a\n---\n".to_string(),
+        ] {
+            let r = rules_of(&parse(&text));
+            assert!(r.iter().any(|(c, _)| *c == "F001"), "{text}");
+        }
+    }
+
+    #[test]
+    fn f001_for_bad_names() {
+        for name in ["Auth", "a_b", "a b", "", &"a".repeat(65)] {
+            let d = doc_with(
+                &format!("name: \"{name}\"\ndescription: Does x.\nlevel: module\n"),
+                &good(),
+            );
+            assert!(
+                rules_of(&d)
+                    .iter()
+                    .any(|(c, m)| *c == "F001" && m.contains("name")),
+                "{name}"
+            );
+        }
+        let d = doc_with(
+            &format!(
+                "name: {}\ndescription: Does x.\nlevel: module\n",
+                "a".repeat(64)
+            ),
+            &good(),
+        );
+        assert!(rules_of(&d).iter().all(|(_, m)| !m.contains("name")));
+    }
+
+    #[test]
+    fn description_rules() {
+        let cases = [
+            ("This module contains the thing.", "banned"),
+            ("contains the thing", "banned"),
+            ("Auth session", "repeats"),
+            ("auth-session.", "repeats"),
+            (&"x".repeat(201), "201"),
+        ];
+        for (desc, needle) in cases {
+            let d = doc_with(
+                &format!("name: auth-session\ndescription: \"{desc}\"\nlevel: package\n"),
+                &good(),
+            );
+            let r = rules_of(&d);
+            assert!(
+                r.iter().any(|(c, m)| *c == "F001" && m.contains(needle)),
+                "{desc}: {r:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn f002_depends_on_level() {
+        let only_purpose = format!("## Purpose\n\n{PURPOSE}\n");
+        let pkg = rules_of(&doc_with(FRONT, &only_purpose));
+        assert_eq!(pkg.iter().filter(|(c, _)| *c == "F002").count(), 2);
+        let module = FRONT.replace("package", "module");
+        let m = rules_of(&doc_with(&module, &only_purpose));
+        let f002: Vec<_> = m.iter().filter(|(c, _)| *c == "F002").collect();
+        assert_eq!(f002.len(), 1);
+        assert!(f002[0].1.contains("Start here"));
+    }
+
+    #[test]
+    fn f003_purpose_bounds_and_item_references() {
+        let short = "## Purpose\n\nToo short.\n\n## Start here\n\n- no ref\n\n## Invariants\n\n- no test [file: a]\n";
+        let r = rules_of(&doc_with(FRONT, short));
+        assert_eq!(r.iter().filter(|(c, _)| *c == "F003").count(), 3, "{r:?}");
+        let long = format!("## Purpose\n\n{}\n", "word ".repeat(121));
+        assert!(
+            rules_of(&doc_with(FRONT, &long))
+                .iter()
+                .any(|(c, m)| *c == "F003" && m.contains("121"))
+        );
+    }
+
+    #[test]
+    fn f003_gotchas_limit() {
+        let many: String = (0..11).map(|i| format!("- g{i}\n")).collect();
+        let d = doc_with(FRONT, &format!("{}\n## Gotchas\n\n{many}", good()));
+        assert!(
+            rules_of(&d)
+                .iter()
+                .any(|(c, m)| *c == "F003" && m.contains("11 items"))
+        );
+        let ten: String = (0..10).map(|i| format!("- g{i}\n")).collect();
+        let d = doc_with(FRONT, &format!("{}\n## Gotchas\n\n{ten}", good()));
+        assert!(rules_of(&d).is_empty());
+    }
+
+    #[test]
+    fn f004_stub_marker_outside_generated_block() {
+        let d = doc_with(FRONT, &format!("{}\n{STUB_MARKER}\n", good()));
+        assert!(rules_of(&d).iter().any(|(c, _)| *c == "F004"));
+        let d = doc_with(FRONT, &good()).with_generated(&format!("{STUB_MARKER}\n"));
+        assert!(rules_of(&parse(&d)).is_empty());
     }
 }
