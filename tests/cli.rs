@@ -32,16 +32,6 @@ fn planned_init_exits_with_code_2() {
 }
 
 #[test]
-fn planned_check_exits_with_code_2() {
-    assert_planned(&["check"]);
-}
-
-#[test]
-fn planned_sync_exits_with_code_2() {
-    assert_planned(&["sync"]);
-}
-
-#[test]
 fn planned_hook_install_exits_with_code_2() {
     assert_planned(&["hook", "install"]);
 }
