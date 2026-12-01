@@ -1,0 +1,3 @@
+/target
+# Local cache that stratadoc may write in a later milestone.
+/.stratadoc/cache/

@@ -1,0 +1,3 @@
+# stratadoc's output is defined with LF line endings, and the fixtures must be
+# byte-identical on every platform for the golden tests to hold.
+* text=auto eol=lf

@@ -1,0 +1,9 @@
+# stratadoc's own configuration. The project uses its own format from the
+# start, so the context files under src/ follow the schema in docs/design.md.
+version = 1
+context_file = "AGENTS.md"
+
+[layers]
+# The fixtures contain AGENTS.md files that mark test layers; they are not
+# layers of this repository.
+exclude = ["tests/fixtures/**", "target/**"]
