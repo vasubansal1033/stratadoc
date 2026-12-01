@@ -6,6 +6,7 @@
 //! The signatures in this file were fixed by stream S0 and are used by other
 //! streams. Do not change them; add new items instead.
 
+mod explain;
 mod layers;
 mod lock_cmd;
 mod state;
@@ -17,7 +18,7 @@ mod tree;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 
 use crate::config::Config;
 use crate::doc::ContextFile;
@@ -59,6 +60,5 @@ pub fn lock(root: &Path, cfg: &Config, opts: &LockOptions) -> Result<ExitCode> {
 }
 
 pub fn explain(root: &Path, cfg: &Config, layer: &Path) -> Result<ExitCode> {
-    let _ = (root, cfg, layer);
-    bail!("not implemented yet; see docs/design.md, section \"Roadmap\", for when it lands")
+    explain::run(root, cfg, layer)
 }

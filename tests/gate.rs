@@ -107,3 +107,43 @@ fn lock_on_a_directory_that_is_not_a_layer_is_a_usage_error() {
     fs::create_dir(d.path().join("sub")).unwrap();
     assert_eq!(run(d.path(), &["lock", "sub"]).status.code(), Some(2));
 }
+
+#[test]
+fn explain_reports_each_state_and_next_step() {
+    let d = repo();
+    let o = run(d.path(), &["explain", "."]);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    assert!(out(&o).contains("no lock file yet"));
+
+    run(d.path(), &["lock"]);
+    assert!(out(&run(d.path(), &["explain", "."])).contains("nothing to do"));
+
+    fs::write(
+        d.path().join("greet.py"),
+        "def greet(name):\n    return name\n\ndef bye(name):\n    return name\n",
+    )
+    .unwrap();
+    let text = out(&run(d.path(), &["explain", "."]));
+    assert!(text.contains("surface: changed (additive)"), "{text}");
+    assert!(text.contains("+ greet: def bye(name)"), "{text}");
+    assert!(text.contains("--ack"), "{text}");
+    assert!(text.contains("version after lock: 0.2.0"), "{text}");
+
+    fs::write(
+        d.path().join("greet.py"),
+        "def greet(name, punct):\n    return name\n",
+    )
+    .unwrap();
+    let text = out(&run(d.path(), &["explain", "."]));
+    assert!(
+        text.contains("(breaking)") && text.contains("cannot be acknowledged"),
+        "{text}"
+    );
+}
+
+#[test]
+fn explain_on_a_non_layer_is_a_usage_error() {
+    let d = repo();
+    fs::create_dir(d.path().join("sub")).unwrap();
+    assert_eq!(run(d.path(), &["explain", "sub"]).status.code(), Some(2));
+}
