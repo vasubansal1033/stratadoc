@@ -42,11 +42,6 @@ fn planned_lock_exits_with_code_2() {
 }
 
 #[test]
-fn planned_sync_exits_with_code_2() {
-    assert_planned(&["sync"]);
-}
-
-#[test]
 fn planned_explain_exits_with_code_2() {
     assert_planned(&["explain", "."]);
 }
