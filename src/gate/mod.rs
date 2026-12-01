@@ -6,10 +6,19 @@
 //! The signatures in this file were fixed by stream S0 and are used by other
 //! streams. Do not change them; add new items instead.
 
+mod explain;
+mod layers;
+mod lock_cmd;
+mod state;
+#[cfg(test)]
+mod testutil;
+mod transition;
+mod tree;
+
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 
 use crate::config::Config;
 use crate::doc::ContextFile;
@@ -33,8 +42,7 @@ pub fn tree_check(
     doc: &ContextFile,
     surface: &Surface,
 ) -> Result<Vec<Finding>> {
-    let _ = (root, cfg, layer, doc, surface);
-    todo!("stream F")
+    tree::run(root, cfg, layer, doc, surface)
 }
 
 /// G004 and G005 for `layers`, comparing each lock at `base` with the tree.
@@ -44,16 +52,13 @@ pub fn transition_check(
     base: &str,
     layers: &[String],
 ) -> Result<Vec<Finding>> {
-    let _ = (root, cfg, base, layers);
-    todo!("stream F")
+    transition::run(root, cfg, base, layers)
 }
 
 pub fn lock(root: &Path, cfg: &Config, opts: &LockOptions) -> Result<ExitCode> {
-    let _ = (root, cfg, opts);
-    bail!("not implemented yet; see docs/design.md, section \"Roadmap\", for when it lands")
+    lock_cmd::run(root, cfg, opts)
 }
 
 pub fn explain(root: &Path, cfg: &Config, layer: &Path) -> Result<ExitCode> {
-    let _ = (root, cfg, layer);
-    bail!("not implemented yet; see docs/design.md, section \"Roadmap\", for when it lands")
+    explain::run(root, cfg, layer)
 }

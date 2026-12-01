@@ -32,16 +32,6 @@ fn planned_init_exits_with_code_2() {
 }
 
 #[test]
-fn planned_lock_exits_with_code_2() {
-    assert_planned(&["lock"]);
-}
-
-#[test]
-fn planned_explain_exits_with_code_2() {
-    assert_planned(&["explain", "."]);
-}
-
-#[test]
 fn planned_hook_install_exits_with_code_2() {
     assert_planned(&["hook", "install"]);
 }
