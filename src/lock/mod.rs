@@ -99,7 +99,7 @@ pub fn render(lock: &Lock) -> String {
         out.push('\n');
         out.push_str("[invariant_tests]\n");
         for (name, hash) in &lock.invariant_tests {
-            out.push_str(name);
+            out.push_str(&toml_key(name));
             out.push_str(" = ");
             out.push_str(&escape_toml_string(hash));
             out.push('\n');
@@ -180,6 +180,19 @@ pub fn bump(version: &str, class: ChangeClass) -> Result<String> {
         ChangeClass::Additive => format!("{}.{}.0", major, minor + 1),
         ChangeClass::Doc => format!("{}.{}.{}", major, minor, patch + 1),
     })
+}
+
+/// A bare key when TOML allows one (as in the design's example), otherwise a
+/// quoted key. Test references such as `/tests/cli.rs::name` need quoting.
+fn toml_key(s: &str) -> String {
+    let bare = !s.is_empty()
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+    if bare {
+        s.to_string()
+    } else {
+        escape_toml_string(s)
+    }
 }
 
 fn escape_toml_string(s: &str) -> String {
@@ -371,6 +384,17 @@ mod tests {
         assert!(bump("1.0", ChangeClass::Doc).is_err());
         assert!(bump("v1.0.0", ChangeClass::Doc).is_err());
         assert!(bump("1.0.0-beta", ChangeClass::Doc).is_err());
+    }
+
+    #[test]
+    fn render_quotes_invariant_test_keys_that_are_paths() {
+        let mut lock = sample_lock();
+        lock.invariant_tests
+            .insert("/tests/cli.rs::exit_codes".into(), "sha256:1".into());
+        let text = render(&lock);
+        assert!(text.contains("\"/tests/cli.rs::exit_codes\" = "));
+        assert!(text.contains("\nTestRefreshRotates = "));
+        assert_eq!(parse(&text).unwrap(), lock);
     }
 
     #[test]
