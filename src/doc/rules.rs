@@ -202,7 +202,11 @@ fn paragraphs(doc: &ContextFile) -> Vec<(String, usize)> {
         }
         flush(&mut buf, first);
     }
-    out.retain(|(t, _)| t.split_whitespace().count() >= MIN_DUPLICATE_WORDS);
+    // Stub text written by `init` is the same in every new context file, and
+    // F004 already reports it, so it is not a duplicate worth a second finding.
+    out.retain(|(t, _)| {
+        t.split_whitespace().count() >= MIN_DUPLICATE_WORDS && !t.contains(super::STUB_MARKER)
+    });
     out
 }
 
