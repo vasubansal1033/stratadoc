@@ -9,6 +9,7 @@
 mod state;
 #[cfg(test)]
 mod testutil;
+mod transition;
 mod tree;
 
 use std::path::{Path, PathBuf};
@@ -48,8 +49,7 @@ pub fn transition_check(
     base: &str,
     layers: &[String],
 ) -> Result<Vec<Finding>> {
-    let _ = (root, cfg, base, layers);
-    todo!("stream F")
+    transition::run(root, cfg, base, layers)
 }
 
 pub fn lock(root: &Path, cfg: &Config, opts: &LockOptions) -> Result<ExitCode> {
