@@ -160,8 +160,26 @@ pub fn classify(old: &[String], new: &[String], doc_changed: bool) -> Option<Cha
 /// Applies the semver bump for `class` to `version` (`breaking` bumps major,
 /// `additive` minor, `doc` patch).
 pub fn bump(version: &str, class: ChangeClass) -> Result<String> {
-    let _ = (version, class);
-    todo!("stream C")
+    let mut parts = version.split('.');
+    let (Some(major_s), Some(minor_s), Some(patch_s), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        bail!("invalid semver version `{version}` (expected X.Y.Z)");
+    };
+    let major: u64 = major_s
+        .parse()
+        .with_context(|| format!("invalid major in version `{version}`"))?;
+    let minor: u64 = minor_s
+        .parse()
+        .with_context(|| format!("invalid minor in version `{version}`"))?;
+    let patch: u64 = patch_s
+        .parse()
+        .with_context(|| format!("invalid patch in version `{version}`"))?;
+    Ok(match class {
+        ChangeClass::Breaking => format!("{}.0.0", major + 1),
+        ChangeClass::Additive => format!("{}.{}.0", major, minor + 1),
+        ChangeClass::Doc => format!("{}.{}.{}", major, minor, patch + 1),
+    })
 }
 
 fn escape_toml_string(s: &str) -> String {
@@ -335,6 +353,24 @@ mod tests {
         let lines = vec!["a".into()];
         assert_eq!(classify(&lines, &lines, true), Some(ChangeClass::Doc));
         assert_eq!(classify(&lines, &lines, false), None);
+    }
+
+    #[test]
+    fn bump_follows_semver_for_each_class() {
+        assert_eq!(bump("3.1.0", ChangeClass::Breaking).unwrap(), "4.0.0");
+        assert_eq!(bump("3.1.0", ChangeClass::Additive).unwrap(), "3.2.0");
+        assert_eq!(bump("3.1.0", ChangeClass::Doc).unwrap(), "3.1.1");
+        assert_eq!(
+            bump(INITIAL_VERSION, ChangeClass::Additive).unwrap(),
+            "0.2.0"
+        );
+    }
+
+    #[test]
+    fn bump_rejects_non_semver() {
+        assert!(bump("1.0", ChangeClass::Doc).is_err());
+        assert!(bump("v1.0.0", ChangeClass::Doc).is_err());
+        assert!(bump("1.0.0-beta", ChangeClass::Doc).is_err());
     }
 
     #[test]
