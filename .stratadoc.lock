@@ -1,12 +1,12 @@
 # Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
 # rejects a lock that does not match the tree.
 schema = 1
-version = "0.1.0"
+version = "0.1.1"
 extractors = [
   "rust@1",
 ]
 surface_hash = "sha256:4e70d3d5eec001d3d626bf9c77c83b637b841f360e095dec486cd83e96861b92"
-doc_hash = "sha256:f5e3a77bd65be6980d60bb1822ed8989095ccd3be8b607539e1aefa4f7f64e8b"
+doc_hash = "sha256:493bbb214d176ace6e381a29c09a1e04e220b598517d2835ad727eca3e405330"
 surface = [
   "src::config: const CONFIG_FILE: &str",
   "src::config: enum ChangeClass",

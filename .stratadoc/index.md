@@ -1,6 +1,6 @@
 # Layer index
 
-- `.` — `stratadoc` (package, 0.1.0): CLI that keeps per-directory agent context files in step with each directory's public surface.
+- `.` — `stratadoc` (package, 0.1.1): CLI that keeps per-directory agent context files in step with each directory's public surface.
   - `src/check` — `check` (module, 0.1.0): Runs every rule over the selected layers and reports findings in the requested format.
   - `src/cli` — `cli` (module, 0.1.0): Parses arguments, calls the library and formats results; owns the exit code contract.
   - `src/deps` — `deps` (module, 0.1.0): Resolves each layer's imports to other layers and enforces the declared dependencies.

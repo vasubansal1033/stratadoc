@@ -27,7 +27,6 @@ generated block. The full design is in docs/design.md.
 
 - [file: docs/design.md] is the source of truth for behaviour; read the section for the area you are changing before writing code.
 - [file: src/config.rs] defines which configuration keys exist today.
-- [file: docs/streams.md] records how milestones M1 to M4 were split into parallel streams.
 - [file: tests/surface.rs] shows the expected surface output for the fixtures.
 
 ## Commands
