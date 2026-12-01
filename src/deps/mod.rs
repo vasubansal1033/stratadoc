@@ -19,6 +19,7 @@ use crate::finding::Finding;
 use crate::layer;
 
 mod go;
+mod python;
 
 /// One import of another layer: where it is and which layer it lands in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,6 +31,8 @@ struct Import {
 
 /// What a language resolver needs to turn an import into a layer.
 struct Ctx<'a> {
+    root: &'a Path,
+    cfg: &'a Config,
     layers: &'a [String],
 }
 
@@ -54,7 +57,7 @@ impl Ctx<'_> {
 /// line order. Imports that stay in the layer or leave the repository are
 /// dropped.
 fn imports_of(root: &Path, cfg: &Config, layers: &[String], layer: &str) -> Result<Vec<Import>> {
-    let ctx = Ctx { layers };
+    let ctx = Ctx { root, cfg, layers };
     let dir = if layer == "." {
         root.to_path_buf()
     } else {
@@ -66,6 +69,7 @@ fn imports_of(root: &Path, cfg: &Config, layers: &[String], layer: &str) -> Resu
         let rel = layer::rel_path(root, &path);
         let hits: Vec<(usize, String)> = match path.extension().and_then(|e| e.to_str()) {
             Some("go") => go::imports(&ctx, go_module.as_deref(), &std::fs::read_to_string(&path)?),
+            Some("py") => python::imports(&ctx, &rel, &std::fs::read_to_string(&path)?),
             _ => continue,
         };
         for (line, target) in hits {
