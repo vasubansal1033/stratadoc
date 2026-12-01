@@ -14,6 +14,9 @@ use anyhow::{Result, bail};
 use crate::config::Config;
 use crate::finding::Finding;
 
+pub mod rules;
+pub mod select;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
     Text,
