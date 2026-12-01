@@ -8,15 +8,27 @@ depends_on: [.]
 
 ## Purpose
 
-The hook install command. It writes a plain git pre-commit hook that runs
-check with the staged option, or with the claude option, a Claude Code Stop
-hook that runs check on changed layers with agent output and blocks the agent
-from stopping until the context files are updated. Not yet built: milestone
-M4, stream H.
+The hook install command. Without options it writes a plain git pre-commit
+hook that runs check on staged changes, at the path git itself reports so
+core.hooksPath and worktrees work. With the claude option it writes a Claude
+Code Stop hook script and registers it in .claude/settings.json. The script
+runs check on changed layers with agent output and blocks the agent from
+stopping, exiting 2, only when the check found violations. It never replaces
+a hook it did not write.
+
+## Invariants
+
+- A pre-commit hook written by someone else is never overwritten.
+  [test: foreign_hooks_are_not_overwritten]
+- Installing the Claude hook twice registers it once and keeps other settings.
+  [test: stop_hook_is_added_once_and_keeps_other_settings]
+- The Stop hook blocks only when the check exits 1, and never when stop_hook_active is true.
+  [test: /tests/hook.rs::stop_script::active_stop_hook_never_blocks_again]
 
 ## Start here
 
 - [symbol: install] is the whole command.
+- [symbol: STOP_HOOK] is the script Claude Code runs; [symbol: add_stop_hook] edits the settings.
 
 ## Gotchas
 
