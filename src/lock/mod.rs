@@ -6,9 +6,10 @@
 //! by other streams. Do not change them; add new items instead.
 
 use std::collections::BTreeMap;
+use std::fs;
 use std::path::Path;
 
-use anyhow::Result;
+use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
 use crate::config::ChangeClass;
@@ -17,6 +18,11 @@ pub const LOCK_FILE: &str = ".stratadoc.lock";
 pub const SCHEMA: u32 = 1;
 /// Version recorded by the first lock of a layer.
 pub const INITIAL_VERSION: &str = "0.1.0";
+
+const HEADER: &str = "\
+# Written by `stratadoc lock`. Do not edit by hand: `stratadoc check`
+# rejects a lock that does not match the tree.
+";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -48,26 +54,84 @@ pub struct SurfaceDiff {
 }
 
 pub fn parse(text: &str) -> Result<Lock> {
-    let _ = text;
-    todo!("stream C")
+    let lock: Lock = toml::from_str(text).context("invalid lock file")?;
+    if lock.schema != SCHEMA {
+        bail!(
+            "unsupported lock schema {} (expected {SCHEMA})",
+            lock.schema
+        );
+    }
+    Ok(lock)
 }
 
 /// Renders a lock byte for byte reproducibly, starting with the header
 /// comment shown in the design document.
 pub fn render(lock: &Lock) -> String {
-    let _ = lock;
-    todo!("stream C")
+    let mut out = String::from(HEADER);
+    out.push_str(&format!("schema = {}\n", lock.schema));
+    out.push_str(&format!(
+        "version = {}\n",
+        escape_toml_string(&lock.version)
+    ));
+    out.push_str("extractors = [\n");
+    for item in &lock.extractors {
+        out.push_str("  ");
+        out.push_str(&escape_toml_string(item));
+        out.push_str(",\n");
+    }
+    out.push_str("]\n");
+    out.push_str(&format!(
+        "surface_hash = {}\n",
+        escape_toml_string(&lock.surface_hash)
+    ));
+    out.push_str(&format!(
+        "doc_hash = {}\n",
+        escape_toml_string(&lock.doc_hash)
+    ));
+    out.push_str("surface = [\n");
+    for item in &lock.surface {
+        out.push_str("  ");
+        out.push_str(&escape_toml_string(item));
+        out.push_str(",\n");
+    }
+    out.push_str("]\n");
+    if !lock.invariant_tests.is_empty() {
+        out.push('\n');
+        out.push_str("[invariant_tests]\n");
+        for (name, hash) in &lock.invariant_tests {
+            out.push_str(name);
+            out.push_str(" = ");
+            out.push_str(&escape_toml_string(hash));
+            out.push('\n');
+        }
+    }
+    if let Some(ack) = &lock.ack {
+        out.push('\n');
+        out.push_str("[ack]\n");
+        out.push_str(&format!(
+            "surface_hash = {}\n",
+            escape_toml_string(&ack.surface_hash)
+        ));
+        out.push_str(&format!("reason = {}\n", escape_toml_string(&ack.reason)));
+    }
+    out
 }
 
 /// Reads `<layer_dir>/.stratadoc.lock`; `Ok(None)` when it does not exist.
 pub fn read(layer_dir: &Path) -> Result<Option<Lock>> {
-    let _ = layer_dir;
-    todo!("stream C")
+    let path = layer_dir.join(LOCK_FILE);
+    match fs::read_to_string(&path) {
+        Ok(text) => Ok(Some(
+            parse(&text).with_context(|| format!("reading {}", path.display()))?,
+        )),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(err) => Err(err).with_context(|| format!("reading {}", path.display())),
+    }
 }
 
 pub fn write(layer_dir: &Path, lock: &Lock) -> Result<()> {
-    let _ = (layer_dir, lock);
-    todo!("stream C")
+    let path = layer_dir.join(LOCK_FILE);
+    fs::write(&path, render(lock)).with_context(|| format!("writing {}", path.display()))
 }
 
 pub fn diff(old: &[String], new: &[String]) -> SurfaceDiff {
@@ -86,4 +150,146 @@ pub fn classify(old: &[String], new: &[String], doc_changed: bool) -> Option<Cha
 pub fn bump(version: &str, class: ChangeClass) -> Result<String> {
     let _ = (version, class);
     todo!("stream C")
+}
+
+fn escape_toml_string(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{0008}' => out.push_str("\\b"),
+            '\t' => out.push_str("\\t"),
+            '\n' => out.push_str("\\n"),
+            '\u{000c}' => out.push_str("\\f"),
+            '\r' => out.push_str("\\r"),
+            c if (c as u32) < 0x20 => {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    fn sample_lock() -> Lock {
+        let mut invariant_tests = BTreeMap::new();
+        invariant_tests.insert("TestRefreshCapsAtMaxTTL".into(), "sha256:a019".into());
+        invariant_tests.insert("TestRefreshRotates".into(), "sha256:7d3e".into());
+        Lock {
+            schema: SCHEMA,
+            version: "3.1.0".into(),
+            extractors: vec!["go@1".into()],
+            surface_hash: "sha256:df1f976cd42fc".into(),
+            doc_hash: "sha256:41ab0c".into(),
+            surface: vec![
+                "func Refresh(ctx context.Context, s *Session) (Session, error)".into(),
+                "type Session struct".into(),
+            ],
+            invariant_tests,
+            ack: Some(Ack {
+                surface_hash: "sha256:df1f976cd42fc".into(),
+                reason: "Parameter renamed from sess to s; behaviour unchanged.".into(),
+            }),
+        }
+    }
+
+    #[test]
+    fn render_matches_design_key_order_and_trailing_newline() {
+        let text = render(&sample_lock());
+        assert!(text.starts_with(HEADER));
+        assert!(text.ends_with('\n'));
+        let schema_at = text.find("schema = ").unwrap();
+        let version_at = text.find("version = ").unwrap();
+        let extractors_at = text.find("extractors = ").unwrap();
+        let surface_hash_at = text.find("surface_hash = ").unwrap();
+        let doc_hash_at = text.find("\ndoc_hash = ").unwrap();
+        let surface_at = text.find("\nsurface = ").unwrap();
+        let invariants_at = text.find("[invariant_tests]").unwrap();
+        let ack_at = text.find("[ack]").unwrap();
+        assert!(schema_at < version_at);
+        assert!(version_at < extractors_at);
+        assert!(extractors_at < surface_hash_at);
+        assert!(surface_hash_at < doc_hash_at);
+        assert!(doc_hash_at < surface_at);
+        assert!(surface_at < invariants_at);
+        assert!(invariants_at < ack_at);
+        assert!(text.contains("extractors = [\n  \"go@1\",\n]\n"));
+        assert!(text.contains("surface = [\n  \"func Refresh"));
+    }
+
+    #[test]
+    fn parse_render_roundtrip() {
+        let lock = sample_lock();
+        let again = parse(&render(&lock)).unwrap();
+        assert_eq!(again, lock);
+    }
+
+    #[test]
+    fn parse_render_roundtrip_without_optional_sections() {
+        let lock = Lock {
+            schema: SCHEMA,
+            version: INITIAL_VERSION.into(),
+            extractors: vec![],
+            surface_hash: "sha256:abc".into(),
+            doc_hash: "sha256:def".into(),
+            surface: vec![],
+            invariant_tests: BTreeMap::new(),
+            ack: None,
+        };
+        let text = render(&lock);
+        assert!(!text.contains("[invariant_tests]"));
+        assert!(!text.contains("[ack]"));
+        assert_eq!(parse(&text).unwrap(), lock);
+    }
+
+    #[test]
+    fn parse_rejects_unknown_schema() {
+        let err = parse("schema = 99\nversion = \"1.0.0\"\nextractors = []\nsurface_hash = \"x\"\ndoc_hash = \"y\"\nsurface = []\n")
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("unsupported lock schema"));
+    }
+
+    #[test]
+    fn parse_rejects_unknown_keys() {
+        assert!(
+            parse("schema = 1\nversion = \"1.0.0\"\nextractors = []\nsurface_hash = \"x\"\ndoc_hash = \"y\"\nsurface = []\nextra = 1\n")
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn read_missing_lock_returns_none() {
+        let dir = tempdir().unwrap();
+        assert_eq!(read(dir.path()).unwrap(), None);
+    }
+
+    #[test]
+    fn write_then_read_roundtrip() {
+        let dir = tempdir().unwrap();
+        let lock = sample_lock();
+        write(dir.path(), &lock).unwrap();
+        assert_eq!(read(dir.path()).unwrap(), Some(lock));
+        let on_disk = fs::read_to_string(dir.path().join(LOCK_FILE)).unwrap();
+        assert_eq!(on_disk, render(&sample_lock()));
+    }
+
+    #[test]
+    fn render_escapes_quotes_in_ack_reason() {
+        let mut lock = sample_lock();
+        lock.ack = Some(Ack {
+            surface_hash: "sha256:x".into(),
+            reason: r#"Renamed "sess" to "s"."#.into(),
+        });
+        let again = parse(&render(&lock)).unwrap();
+        assert_eq!(again.ack.unwrap().reason, r#"Renamed "sess" to "s"."#);
+    }
 }
