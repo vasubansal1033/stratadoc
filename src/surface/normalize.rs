@@ -105,6 +105,13 @@ fn needs_space(prev: &Token<'_>, next: &Token<'_>) -> bool {
     ];
     let (p, n) = (prev.text.as_str(), next.text.as_str());
 
+    // Braces of a struct-like enum variant keep rustfmt's inner spaces:
+    // `C { x: u8 }`, but an empty pair stays `C {}`.
+    if (p == "{" && prev.grandparent == "enum_variant")
+        || (n == "}" && next.grandparent == "enum_variant")
+    {
+        return !(p == "{" && n == "}");
+    }
     if NO_SPACE_BEFORE.contains(&n) || NO_SPACE_AFTER.contains(&p) {
         return false;
     }

@@ -9,6 +9,7 @@
 pub mod go;
 mod normalize;
 pub mod python;
+pub mod rust;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -26,6 +27,7 @@ use crate::layer;
 pub enum Lang {
     Go,
     Python,
+    Rust,
 }
 
 impl Lang {
@@ -33,6 +35,7 @@ impl Lang {
         match path.extension()?.to_str()? {
             "go" => Some(Lang::Go),
             "py" => Some(Lang::Python),
+            "rs" => Some(Lang::Rust),
             _ => None,
         }
     }
@@ -41,6 +44,7 @@ impl Lang {
         match self {
             Lang::Go => go::EXTRACTOR_VERSION,
             Lang::Python => python::EXTRACTOR_VERSION,
+            Lang::Rust => rust::EXTRACTOR_VERSION,
         }
     }
 
@@ -52,6 +56,16 @@ impl Lang {
             Lang::Go => name.ends_with("_test.go"),
             Lang::Python => {
                 name.starts_with("test_") || name.ends_with("_test.py") || name == "conftest.py"
+            }
+            // Integration tests live in a `tests` directory, and a
+            // `#[cfg(test)] mod tests;` declaration points at `tests.rs`.
+            // Pass a path relative to the layer so that a `tests` directory
+            // above the layer does not make every file a test.
+            Lang::Rust => {
+                name == "tests.rs"
+                    || path
+                        .parent()
+                        .is_some_and(|p| p.components().any(|c| c.as_os_str() == "tests"))
             }
         }
     }
@@ -93,13 +107,14 @@ pub fn extract_layer(root: &Path, layer_dir: &Path, cfg: &Config) -> Result<Surf
         let Some(lang) = Lang::from_path(&path) else {
             continue;
         };
-        if lang.is_test_file(&path) {
+        if lang.is_test_file(path.strip_prefix(layer_dir).unwrap_or(&path)) {
             continue;
         }
         let src = std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
         let fs = match lang {
             Lang::Go => go::extract(&src, &go_package(layer_dir, &path)),
             Lang::Python => python::extract(&src, &python_module(layer_dir, &path)),
+            Lang::Rust => rust::extract(&src, &rust_module(layer_dir, &path)),
         }
         .with_context(|| format!("extracting the surface of {}", path.display()))?;
         langs.insert(lang);
@@ -146,6 +161,26 @@ fn python_module(layer_dir: &Path, file: &Path) -> String {
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect::<Vec<_>>()
         .join(".")
+}
+
+/// `::` path of a Rust file relative to its layer: `lock::diff` for
+/// `lock/diff.rs` and `lock` for `lock/mod.rs`. The files that root a module
+/// tree (`mod.rs` anywhere, `lib.rs` and `main.rs` in the layer directory)
+/// have no module of their own.
+fn rust_module(layer_dir: &Path, file: &Path) -> String {
+    let rel = file
+        .strip_prefix(layer_dir)
+        .unwrap_or(file)
+        .with_extension("");
+    let mut parts: Vec<String> = rel
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    let last = parts.last().map(String::as_str);
+    if last == Some("mod") || (parts.len() == 1 && matches!(last, Some("lib" | "main"))) {
+        parts.pop();
+    }
+    parts.join("::")
 }
 
 /// SHA-256 over the entries joined by `\n`, with a trailing `\n`.
