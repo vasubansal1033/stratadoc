@@ -14,6 +14,7 @@ use anyhow::{Result, bail};
 use crate::config::Config;
 use crate::finding::Finding;
 
+pub mod render;
 pub mod rules;
 pub mod select;
 
