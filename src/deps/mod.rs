@@ -20,6 +20,7 @@ use crate::layer;
 
 mod go;
 mod python;
+mod rust;
 
 /// One import of another layer: where it is and which layer it lands in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -70,6 +71,7 @@ fn imports_of(root: &Path, cfg: &Config, layers: &[String], layer: &str) -> Resu
         let hits: Vec<(usize, String)> = match path.extension().and_then(|e| e.to_str()) {
             Some("go") => go::imports(&ctx, go_module.as_deref(), &std::fs::read_to_string(&path)?),
             Some("py") => python::imports(&ctx, &rel, &std::fs::read_to_string(&path)?),
+            Some("rs") => rust::imports(&ctx, &std::fs::read_to_string(&path)?),
             _ => continue,
         };
         for (line, target) in hits {
