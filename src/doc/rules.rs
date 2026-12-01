@@ -1,7 +1,7 @@
 //! Rules F001 to F004 and the description rules for one context file.
 
-use crate::config::Config;
-use crate::finding::Finding;
+use crate::config::{Config, RuleLevel};
+use crate::finding::{Finding, Severity};
 
 use super::{ContextFile, Frontmatter, Level, RefKind, STUB_MARKER, Section, parse::collapse};
 
@@ -173,4 +173,80 @@ fn stubs(layer: &str, file: &str, doc: &ContextFile, out: &mut Vec<Finding>) {
             );
         }
     }
+}
+
+const MIN_DUPLICATE_WORDS: usize = 8;
+
+/// One paragraph of a human-written section: whitespace-collapsed text and
+/// the 1-based line of its first line.
+fn paragraphs(doc: &ContextFile) -> Vec<(String, usize)> {
+    let mut out = Vec::new();
+    for s in &doc.sections {
+        let mut first = 0;
+        let mut buf: Vec<&str> = Vec::new();
+        let mut flush = |buf: &mut Vec<&str>, first: usize| {
+            if !buf.is_empty() {
+                out.push((collapse(&buf.join(" ")), s.line + 1 + first));
+                buf.clear();
+            }
+        };
+        for (i, l) in s.body.lines().enumerate() {
+            if l.trim().is_empty() {
+                flush(&mut buf, first);
+            } else {
+                if buf.is_empty() {
+                    first = i;
+                }
+                buf.push(l);
+            }
+        }
+        flush(&mut buf, first);
+    }
+    out.retain(|(t, _)| t.split_whitespace().count() >= MIN_DUPLICATE_WORDS);
+    out
+}
+
+pub(super) fn duplicate_paragraphs(
+    docs: &[(String, String, &ContextFile)],
+    cfg: &Config,
+) -> Vec<Finding> {
+    use std::collections::BTreeMap;
+
+    let severity = match cfg.rules.duplicate_paragraphs {
+        RuleLevel::Off => return Vec::new(),
+        RuleLevel::Warn => Severity::Warning,
+        RuleLevel::Error => Severity::Error,
+    };
+    // paragraph -> (doc index -> first line in that doc)
+    let mut seen: BTreeMap<String, BTreeMap<usize, usize>> = BTreeMap::new();
+    for (i, (_, _, doc)) in docs.iter().enumerate() {
+        for (text, line) in paragraphs(doc) {
+            seen.entry(text).or_default().entry(i).or_insert(line);
+        }
+    }
+    let mut out = Vec::new();
+    for (text, at) in seen.iter().filter(|(_, at)| at.len() > 1) {
+        let preview: String = text.chars().take(60).collect();
+        for (&i, &line) in at {
+            let others: Vec<&str> = at
+                .keys()
+                .filter(|&&j| j != i)
+                .map(|&j| docs[j].1.as_str())
+                .collect();
+            let (layer, file, _) = &docs[i];
+            let mut f = Finding::error(
+                layer.clone(),
+                "Q001",
+                format!(
+                    "paragraph \"{preview}...\" also appears in {}",
+                    others.join(", ")
+                ),
+            )
+            .at(file.clone(), Some(line));
+            f.severity = severity;
+            out.push(f);
+        }
+    }
+    out.sort();
+    out
 }

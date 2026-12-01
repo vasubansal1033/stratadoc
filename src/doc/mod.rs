@@ -144,8 +144,7 @@ pub fn check(layer: &str, file: &str, doc: &ContextFile, cfg: &Config) -> Vec<Fi
 
 /// Rule Q001 across all layers. Each tuple is (layer, file, context file).
 pub fn duplicate_paragraphs(docs: &[(String, String, &ContextFile)], cfg: &Config) -> Vec<Finding> {
-    let _ = (docs, cfg);
-    todo!("stream A")
+    rules::duplicate_paragraphs(docs, cfg)
 }
 
 #[cfg(test)]
@@ -368,5 +367,61 @@ mod tests {
         assert!(rules_of(&d).iter().any(|(c, _)| *c == "F004"));
         let d = doc_with(FRONT, &good()).with_generated(&format!("{STUB_MARKER}\n"));
         assert!(rules_of(&parse(&d)).is_empty());
+    }
+
+    const DUP: &str =
+        "The same fact kept in two places drifts apart, so it belongs in one layer only.";
+
+    fn q001(a: &str, b: &str, level: &str) -> Vec<Finding> {
+        let cfg = Config::parse(&format!(
+            "version = 1\n[rules]\nduplicate_paragraphs = \"{level}\"\n"
+        ))
+        .unwrap();
+        let (da, db) = (parse(a), parse(b));
+        let docs = vec![
+            ("a".to_string(), "a/AGENTS.md".to_string(), &da),
+            ("b".to_string(), "b/AGENTS.md".to_string(), &db),
+        ];
+        duplicate_paragraphs(&docs, &cfg)
+    }
+
+    #[test]
+    fn q001_reports_each_layer_with_collapsed_whitespace() {
+        let a = format!("## Purpose\n\nintro\n\n{DUP}\n");
+        let b = format!(
+            "## Gotchas\n\n{}\n",
+            DUP.replace(' ', "  ").replace(", so", ",\nso")
+        );
+        let f = q001(&a, &b, "warn");
+        assert_eq!(f.len(), 2);
+        assert!(
+            f.iter()
+                .all(|f| f.rule == "Q001" && f.severity == crate::finding::Severity::Warning)
+        );
+        assert_eq!(f[0].layer, "a");
+        assert_eq!(f[0].line, Some(5));
+        assert!(f[0].message.contains("b/AGENTS.md"));
+    }
+
+    #[test]
+    fn q001_severity_follows_config_and_short_paragraphs_are_ignored() {
+        let a = format!("## Purpose\n\n{DUP}\n");
+        assert_eq!(
+            q001(&a, &a, "error")[0].severity,
+            crate::finding::Severity::Error
+        );
+        assert!(q001(&a, &a, "off").is_empty());
+        let short = "## Purpose\n\nseven words only here, no more.\n";
+        assert!(q001(short, short, "warn").is_empty());
+    }
+
+    #[test]
+    fn q001_ignores_repeats_within_one_file_and_generated_blocks() {
+        let one = format!("## Purpose\n\n{DUP}\n\n{DUP}\n");
+        assert!(q001(&one, "## Purpose\n\nother\n", "warn").is_empty());
+        let block = format!(
+            "## Purpose\n\nx\n\n<!-- stratadoc:generated:start -->\n{DUP}\n<!-- stratadoc:generated:end -->\n"
+        );
+        assert!(q001(&block, &block, "warn").is_empty());
     }
 }
