@@ -1,16 +1,115 @@
 ## stratadoc
 
-stratadoc keeps per-directory context files for coding agents in step with the code they describe. Each directory that matters gets an `AGENTS.md` in a fixed format. stratadoc extracts the directory's public surface with tree-sitter, records it in a lock file next to the context file, and fails a commit or pull request when the surface changes but the description does not. The check reads only the files in the repository, so it gives the same answer on every machine and needs no network, model or language toolchain.
+stratadoc keeps the `AGENTS.md` files in a codebase true to the code. Each package gets a short description that coding agents read before they work in it. stratadoc generates the parts that can be computed, checks the references in the parts people write, and fails the commit when a package's API or dependencies change without its description changing too.
 
-The motivation and the full design, including the context file format, the lock file and the change gate, are in [docs/design.md](docs/design.md).
+It supports Go, Python and Rust. The check reads only the files in the repository, so it gives the same answer on every machine and needs no network, language model or language toolchain.
 
-## Status
+## The problem
 
-Early development. Milestone M0 is done: Go and Python surface extraction, layer discovery, and the `surface` and `layers` commands. The `init`, `check`, `lock` and `sync` commands are designed but not built; they exit with code 2. The section "Roadmap" in the design document lists what comes next.
+Agents such as Claude Code, Codex and Cursor read `AGENTS.md` (or `CLAUDE.md`) to learn how a directory works: what it is for, what it must never do, and where to start reading. In a real codebase these files are written once and then left alone. After a few months, `payments/AGENTS.md` describes a `Charge` function that no longer has that signature, and `orders/AGENTS.md` claims it never touches payments, although it now calls them directly. Agents trust these files, so stale ones lead them to confident, wrong changes.
+
+Code review does not catch this, because a diff to `orders.go` gives the reviewer no reason to open `AGENTS.md`.
+
+## What it does for a codebase
+
+Take a small Go service with three packages, each with its own `AGENTS.md`:
+
+```
+internal/
+  orders/     AGENTS.md  orders.go
+  payments/   AGENTS.md  payments.go
+  store/      AGENTS.md  store.go
+```
+
+#### It gives agents a map of the repository
+
+`stratadoc sync` writes a one-line-per-package index that an agent can read at the start of a session, instead of opening every directory:
+
+```markdown
+# Layer index
+
+- `internal/orders` — `orders` (package, 0.1.0): Creates and stores customer orders.
+- `internal/payments` — `payments` (package, 0.1.0): Captures card payments for orders exactly once.
+- `internal/store` — `store` (package, 0.1.0): Persists orders and payments behind one DB interface.
+```
+
+It also writes a `CLAUDE.md` next to each `AGENTS.md` (Claude Code reads that name), and a skill in `.claude/skills/<name>/` for each package, so Claude knows the packages exist before it opens any of them.
+
+#### It writes the facts so nobody has to
+
+The end of each `AGENTS.md` holds a block that stratadoc generates from the code: the package's exported API, the packages it imports, and its child packages. People write the rest (purpose, invariants, where to start), and stratadoc checks that every `[test: ...]`, `[symbol: ...]` and `[file: ...]` reference in it still points at something real.
+
+```markdown
+## Invariants
+
+- Charging the same order twice captures once.
+  [test: TestChargeIsIdempotent]
+
+<!-- stratadoc:generated:start -->
+### Exports
+
+- `func Charge(ctx context.Context, db store.DB, orderID string, cents int64) error`
+
+### Dependencies
+
+- `internal/store`
+<!-- stratadoc:generated:end -->
+```
+
+#### It catches the change that makes a description wrong
+
+An agent is asked to charge customers when an order is placed. It adds an idempotency key to `payments.Charge` and calls it from `orders.Place`. The code compiles and the tests pass, but two descriptions are now wrong. `stratadoc check` (run by the pre-commit hook, in CI, or by the agent's own `Stop` hook) reports both:
+
+```
+$ stratadoc check
+internal/orders  D001  imports layer internal/payments which is not in depends_on
+  at internal/orders/orders.go:6
+  add internal/payments to depends_on in internal/orders/AGENTS.md
+internal/orders  F005  generated block differs from what `sync` would write
+  at internal/orders/AGENTS.md:22
+  run: stratadoc sync
+internal/payments  F005  generated block differs from what `sync` would write
+  at internal/payments/AGENTS.md:22
+  run: stratadoc sync
+internal/payments  G001  surface changed since the last lock (breaking)
+  - func Charge(ctx context.Context, db store.DB, orderID string, cents int64) error
+  + func Charge(ctx context.Context, db store.DB, orderID string, cents int64, idempotencyKey string) error
+  Update internal/payments/AGENTS.md, then run: stratadoc lock internal/payments
+  Breaking changes cannot be acknowledged without a context file edit.
+4 error(s), 0 warning(s)
+```
+
+`D001` means `orders` now depends on `payments` without declaring it, which is an architectural change someone should see. `G001` means the public API of `payments` changed, so its description needs a second look. With `--format agent`, the same findings are written as instructions (which file to edit, which sections to review, which command to run next), so an agent can fix them itself before it reports that it is done.
+
+#### It makes the fix visible in review
+
+The agent adds `internal/payments` to `depends_on` in `orders/AGENTS.md`, updates the invariant in `payments/AGENTS.md` to mention the idempotency key, and records the new state:
+
+```
+$ stratadoc lock internal/orders internal/payments
+internal/orders: 0.1.0 -> 0.1.1 (doc)
+internal/payments: 0.1.0 -> 1.0.0 (breaking)
+$ stratadoc sync
+$ stratadoc check
+ok: no findings
+```
+
+Each package's `.stratadoc.lock` stores its API line by line, so the pull request shows the code change, the description change, and this diff next to each other:
+
+```diff
+-version = "0.1.0"
++version = "1.0.0"
+ surface = [
+-  "func Charge(ctx context.Context, db store.DB, orderID string, cents int64) error",
++  "func Charge(ctx context.Context, db store.DB, orderID string, cents int64, idempotencyKey string) error",
+ ]
+```
+
+Changes inside a function body, refactors and reformatting leave the API unchanged, so they pass without any of this. A new exported function is an additive change and can be accepted without editing the description, with `stratadoc lock --ack "reason"`; the reason is stored in the lock where reviewers see it. A hand-edited lock is caught in CI by `stratadoc check --base origin/main`.
 
 ## Install
 
-stratadoc needs Rust 1.90 or newer and a C compiler, because the tree-sitter grammars are compiled from C. On macOS the Xcode command line tools provide the compiler.
+You need Rust 1.90 or newer and a C compiler (on macOS, the Xcode command line tools).
 
 ```sh
 git clone https://github.com/vasubansal1033/stratadoc
@@ -18,40 +117,43 @@ cd stratadoc
 cargo install --path .
 ```
 
-## Try it
-
-The test fixtures are small Go and Python repositories, so you can try the tool without setting anything up.
+To try it without setting anything up, run it against the test fixtures:
 
 ```sh
-$ stratadoc layers --root tests/fixtures/repo
-internal/auth
-internal/auth/mfa
-py/billing
-
-$ stratadoc surface tests/fixtures/repo/internal/auth
-layer       internal/auth
-hash        sha256:df1f976cd42fc061c80be77af7eefc08ae25de75396fb162790b9de7a8b0d4ad
-extractors  go@1
-files       3
-
-exports (17)
-  const KindUser
-  const MaxTTL time.Duration
-  embed Session store.Record
-  ...
-  func Refresh(ctx context.Context, s *Session, deviceID string) (Session, error)
-  ...
+stratadoc layers --root tests/fixtures/repo
+stratadoc surface tests/fixtures/repo/internal/auth
+stratadoc surface tests/fixtures/repo/py/billing --format json
 ```
 
-Add `--format json` for machine-readable output. To see that formatting does not affect the result, compare the hash above with the one for `tests/fixtures/reformatted/internal/auth`, which has the same declarations written with different layout, comments, bodies and constant values.
+## Commands
 
-## How it fits into a workflow
+| Command | What it does | Status |
+|---|---|---|
+| `stratadoc check` | Runs every rule. `--staged` for pre-commit, `--base origin/main` for CI, `--format text\|json\|github\|agent` | available |
+| `stratadoc lock <layer>` | Records a layer's API and description; `--ack "reason"` accepts an additive change | available |
+| `stratadoc sync` | Rewrites generated blocks, the index, `CLAUDE.md` adapters and skills | available |
+| `stratadoc explain <layer>` | Shows what changed since the lock and what to do next | available |
+| `stratadoc surface <dir>` | Prints a layer's API as text or JSON | available |
+| `stratadoc layers` | Lists every layer | available |
+| `stratadoc init` | Adds stratadoc to an existing repository, keeping existing `AGENTS.md` text | in progress |
+| `stratadoc hook install` | Installs the git pre-commit hook, or a Claude Code `Stop` hook with `--claude` | in progress |
 
-Once the change gate lands, the cycle looks like this: a developer or an agent changes an exported function; the pre-commit hook reports that the layer's surface no longer matches its lock; they update the layer's `AGENTS.md`, run `stratadoc lock`, and commit. CI repeats the check against the base branch so that a skipped hook or a hand-edited lock is caught. The section "Worked example" in the design document walks through this with real output.
+The file format, every rule and the reasoning behind them are in [docs/design.md](docs/design.md).
+
+## Common problems
+
+| What you see | What is causing it |
+|---|---|
+| `G001` after changing a function signature | The API no longer matches the lock. Update `AGENTS.md`, then run `stratadoc lock` on the layer. |
+| `D001` after adding an import | The code now uses another layer that `depends_on` does not list. Add it, or remove the import. |
+| `F005` or `O001` | Generated content is out of date. Run `stratadoc sync`. |
+| `R001` | A `[test: ...]`, `[symbol: ...]` or `[file: ...]` reference points at something that was renamed or deleted. |
+| `lock` refuses `--ack` | Breaking changes need an `AGENTS.md` edit. Only additive changes can be acknowledged by default. |
+| No failure after a large refactor | The public API did not change, which is intended. |
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The repository uses its own format: each directory under `src/` has an `AGENTS.md` that follows the schema in the design document.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The repository uses its own format: each directory under `src/` has an `AGENTS.md`.
 
 ## License
 
