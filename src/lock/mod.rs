@@ -5,7 +5,7 @@
 //! The types and signatures in this file were fixed by stream S0 and are used
 //! by other streams. Do not change them; add new items instead.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -135,8 +135,12 @@ pub fn write(layer_dir: &Path, lock: &Lock) -> Result<()> {
 }
 
 pub fn diff(old: &[String], new: &[String]) -> SurfaceDiff {
-    let _ = (old, new);
-    todo!("stream C")
+    let old_set: BTreeSet<&String> = old.iter().collect();
+    let new_set: BTreeSet<&String> = new.iter().collect();
+    SurfaceDiff {
+        added: new_set.difference(&old_set).map(|s| (*s).clone()).collect(),
+        removed: old_set.difference(&new_set).map(|s| (*s).clone()).collect(),
+    }
 }
 
 /// Classifies a change. `None` when neither the surface nor the doc changed.
@@ -280,6 +284,25 @@ mod tests {
         assert_eq!(read(dir.path()).unwrap(), Some(lock));
         let on_disk = fs::read_to_string(dir.path().join(LOCK_FILE)).unwrap();
         assert_eq!(on_disk, render(&sample_lock()));
+    }
+
+    #[test]
+    fn diff_reports_sorted_added_and_removed() {
+        let old = vec!["a".into(), "c".into(), "d".into()];
+        let new = vec!["b".into(), "c".into(), "e".into()];
+        assert_eq!(
+            diff(&old, &new),
+            SurfaceDiff {
+                added: vec!["b".into(), "e".into()],
+                removed: vec!["a".into(), "d".into()],
+            }
+        );
+    }
+
+    #[test]
+    fn diff_empty_when_surfaces_match() {
+        let lines = vec!["a".into(), "b".into()];
+        assert_eq!(diff(&lines, &lines), SurfaceDiff::default());
     }
 
     #[test]
