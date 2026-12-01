@@ -6,7 +6,7 @@ use anyhow::{Context, Result};
 
 use crate::config::Config;
 use crate::deps;
-use crate::doc;
+use crate::doc::{self, Level};
 use crate::lock;
 use crate::surface;
 
@@ -88,6 +88,14 @@ pub(super) fn layer_dir(root: &Path, layer: &str) -> std::path::PathBuf {
     }
 }
 
+pub(super) fn context_rel(layer: &str, cfg: &Config) -> String {
+    if layer == "." {
+        cfg.context_file.clone()
+    } else {
+        format!("{layer}/{}", cfg.context_file)
+    }
+}
+
 /// Direct child layers of `layer`: layers whose nearest ancestor layer is `layer`.
 pub(super) fn children_of<'a>(layers: &'a [String], layer: &str) -> Vec<&'a str> {
     layers
@@ -121,8 +129,44 @@ pub(super) fn parent_layer<'a>(layers: &'a [String], layer: &str) -> Option<&'a 
     }
 }
 
+/// How many ancestor layers sit above `layer` (for index indentation).
+pub(super) fn ancestor_depth(layers: &[String], layer: &str) -> usize {
+    let mut depth = 0;
+    let mut current = layer;
+    while let Some(parent) = parent_layer(layers, current) {
+        depth += 1;
+        current = parent;
+    }
+    depth
+}
+
 fn child_description(root: &Path, cfg: &Config, layer: &str) -> Result<Option<String>> {
     let path = layer_dir(root, layer).join(&cfg.context_file);
     let doc = doc::load(&path)?;
     Ok(doc.frontmatter.map(|f| f.description))
+}
+
+/// Frontmatter fields sync needs from a layer, when the file parses cleanly.
+pub(super) struct LayerMeta {
+    pub name: String,
+    pub description: String,
+    pub level: Level,
+}
+
+pub(super) fn load_meta(root: &Path, cfg: &Config, layer: &str) -> Result<Option<LayerMeta>> {
+    let path = layer_dir(root, layer).join(&cfg.context_file);
+    let doc = doc::load(&path)?;
+    Ok(doc.frontmatter.map(|f| LayerMeta {
+        name: f.name,
+        description: f.description,
+        level: f.level,
+    }))
+}
+
+/// Lock version for the index, or `-` when the layer has no lock yet.
+pub(super) fn layer_version(root: &Path, layer: &str) -> Result<String> {
+    match lock::read(&layer_dir(root, layer))? {
+        Some(lock) => Ok(lock.version),
+        None => Ok("-".to_string()),
+    }
 }

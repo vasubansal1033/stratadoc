@@ -7,6 +7,7 @@
 //! streams. Do not change them; add new items instead.
 
 mod block;
+mod outputs;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -36,8 +37,7 @@ pub fn generated_block(
 /// Every output `sync` would write, sorted, including each context file with
 /// its generated block rewritten.
 pub fn expected(root: &Path, cfg: &Config) -> Result<Vec<Output>> {
-    let _ = (root, cfg);
-    todo!("stream G")
+    outputs::expected(root, cfg)
 }
 
 /// Rules F005 and O001.
@@ -155,5 +155,52 @@ mod tests {
         let export_lines = block.lines().filter(|l| l.starts_with("- `func ")).count();
         assert_eq!(export_lines, 40);
         assert!(block.contains("more; see `.stratadoc.lock`"));
+    }
+
+    #[test]
+    fn expected_is_sorted_and_repeatable() {
+        let (tmp, cfg) = fixture();
+        let root = tmp.path();
+        let a = expected(root, &cfg).unwrap();
+        let b = expected(root, &cfg).unwrap();
+        assert_eq!(a, b);
+        assert!(a.windows(2).all(|w| w[0] <= w[1]));
+        let paths: Vec<_> = a
+            .iter()
+            .map(|o| match o {
+                Output::File { path, .. } | Output::Symlink { path, .. } => path.as_str(),
+            })
+            .collect();
+        assert!(paths.contains(&"AGENTS.md"));
+        assert!(paths.contains(&"pkg/auth/AGENTS.md"));
+        assert!(paths.contains(&".stratadoc/index.md"));
+        assert!(paths.contains(&"CLAUDE.md"));
+        assert!(paths.contains(&"pkg/auth/CLAUDE.md"));
+        assert!(paths.contains(&".claude/skills/auth/SKILL.md"));
+        assert!(paths.contains(&".claude/skills/root/SKILL.md"));
+        assert!(!paths.iter().any(|p| p.contains("store/SKILL")));
+        assert!(paths.contains(&".stratadoc/tree/pkg/auth/AGENTS.md"));
+    }
+
+    #[test]
+    fn skills_only_for_package_level() {
+        let (tmp, cfg) = fixture();
+        let outs = expected(tmp.path(), &cfg).unwrap();
+        let skills: Vec<_> = outs
+            .iter()
+            .filter_map(|o| match o {
+                Output::File { path, .. } if path.contains(".claude/skills/") => {
+                    Some(path.as_str())
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            skills,
+            [
+                ".claude/skills/auth/SKILL.md",
+                ".claude/skills/root/SKILL.md"
+            ]
+        );
     }
 }
