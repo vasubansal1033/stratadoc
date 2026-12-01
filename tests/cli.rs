@@ -27,11 +27,6 @@ fn assert_planned(args: &[&str]) {
 }
 
 #[test]
-fn planned_init_exits_with_code_2() {
-    assert_planned(&["init"]);
-}
-
-#[test]
 fn planned_hook_install_exits_with_code_2() {
     assert_planned(&["hook", "install"]);
 }
