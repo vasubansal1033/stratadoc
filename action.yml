@@ -1,0 +1,29 @@
+name: stratadoc check
+description: Install stratadoc and check that context files match the code, with annotations on the pull request.
+inputs:
+  base:
+    description: Revision to compare against for the transition check. Defaults to the pull request base branch, or origin/main.
+    required: false
+    default: ""
+  working-directory:
+    description: Directory inside the repository to run from.
+    required: false
+    default: "."
+runs:
+  using: composite
+  steps:
+    - name: Install stratadoc
+      shell: bash
+      run: cargo install --path "$GITHUB_ACTION_PATH" --locked
+    - name: Check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+      run: |
+        base="${INPUT_BASE:-origin/${GITHUB_BASE_REF:-main}}"
+        # The transition check reads files at the base revision, so it must exist locally.
+        if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
+          git fetch --no-tags --depth=1 origin "${base#origin/}:refs/remotes/$base"
+        fi
+        stratadoc check --base "$base" --format github

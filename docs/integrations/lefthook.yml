@@ -1,0 +1,6 @@
+# Add this to lefthook.yml, then run `lefthook install`.
+# Requires `stratadoc` on PATH.
+pre-commit:
+  commands:
+    stratadoc:
+      run: stratadoc check --staged
