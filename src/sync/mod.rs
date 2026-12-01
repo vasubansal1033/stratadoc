@@ -149,10 +149,13 @@ fn check_generated(path: &str, want_contents: &str, abs: &Path) -> Result<Vec<Fi
             "generated block differs from what `sync` would write",
         )
         .at(path, line)
-        .with_details(vec![
-            format!("expected markers {GENERATED_START} … {GENERATED_END}"),
-            "run: stratadoc sync".to_string(),
-        ]),
+        .with_details(match line {
+            Some(_) => vec!["run: stratadoc sync".to_string()],
+            None => vec![
+                format!("expected markers {GENERATED_START} … {GENERATED_END}"),
+                "run: stratadoc sync".to_string(),
+            ],
+        }),
     ])
 }
 
